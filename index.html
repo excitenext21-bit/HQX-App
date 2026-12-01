@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Happiness Samurai — Mobile App Simulator</title>
+  <link rel="shortcut icon" href="assets/logo.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+  <div class="studio-background"></div>
+
+  <!-- Top Studio Control Bar -->
+  <header class="studio-bar">
+    <div class="studio-title">
+      <img src="assets/logo.jpg" alt="Logo" class="studio-logo">
+      <div>
+        <h1>Happiness Samurai Mobile App</h1>
+      </div>
+      <span class="studio-badge">● Simulator Live</span>
+    </div>
+
+    <div class="studio-controls">
+      <!-- Device Switcher -->
+      <button class="control-btn active" data-device="iphone" onclick="setSimulatorDevice('iphone')">📱 iPhone 15 Pro</button>
+      <button class="control-btn" data-device="pixel" onclick="setSimulatorDevice('pixel')">📱 Pixel 8</button>
+      <button class="control-btn" data-device="tablet" onclick="setSimulatorDevice('tablet')">📟 Tablet</button>
+
+      <!-- Orientation -->
+      <button class="control-btn" onclick="toggleOrientation()">🔄 Rotate</button>
+
+      <!-- Scale -->
+      <button class="control-btn" data-zoom="0.85" onclick="setZoom(0.85)">85%</button>
+      <button class="control-btn active" data-zoom="1" onclick="setZoom(1)">100%</button>
+
+      <!-- Sound Toggle -->
+      <button class="control-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 Sound On</button>
+
+      <!-- External Links -->
+      <a href="http://localhost:8000" class="studio-link" target="_blank">🌐 Website (Port 8000)</a>
+    </div>
+  </header>
+
+  <!-- Simulator Viewport Stage -->
+  <main class="simulator-stage">
+    <!-- Physical Smartphone Mockup -->
+    <div class="phone-device" id="phoneDevice">
+      
+      <!-- Dynamic Island (iPhone camera + pill) -->
+      <div class="dynamic-island" id="dynamicIsland">
+        <div class="island-camera"></div>
+        <div class="island-sensor"></div>
+      </div>
+
+      <!-- Phone Status Bar -->
+      <div class="phone-status-bar">
+        <span id="liveClock">9:41</span>
+        <div class="status-icons">
+          <span>5G</span>
+          <span>📶</span>
+          <span>🔋 98%</span>
+        </div>
+      </div>
+
+      <!-- App Screen Viewport -->
+      <div class="app-screen">
+        
+        <!-- Mobile Login View -->
+        <div class="login-screen-view" id="loginScreen">
+          <div class="login-brand-header">
+            <img src="assets/logo.jpg" alt="Logo" class="login-app-logo">
+            <h2 class="login-brand-title">Happiness <span>Samurai</span></h2>
+            <p class="login-brand-sub">Awaken Your Inner Power & Ikigai</p>
+          </div>
+
+          <div class="login-form-box">
+            <form id="mobileLoginForm" onsubmit="handleMobileLogin(event)">
+              <div class="login-input-group">
+                <label class="login-label">Email or Username</label>
+                <div class="login-input-wrap">
+                  <span class="login-input-icon">👤</span>
+                  <input type="text" id="loginUsername" class="login-input" placeholder="samurai@happiness.com" required value="samurai@happiness.com">
+                </div>
+              </div>
+
+              <div class="login-input-group">
+                <label class="login-label">Password</label>
+                <div class="login-input-wrap">
+                  <span class="login-input-icon">🔒</span>
+                  <input type="password" id="loginPassword" class="login-input" placeholder="••••••••" required value="samurai123">
+                  <button type="button" class="login-pw-toggle" onclick="togglePasswordVisibility()">👁️</button>
+                </div>
+              </div>
+
+              <div class="login-options-row">
+                <label class="login-remember">
+                  <input type="checkbox" id="rememberMe" checked>
+                  <span>Remember me</span>
+                </label>
+                <a href="javascript:void(0)" class="login-forgot-link" onclick="handleForgotPassword()">Forgot?</a>
+              </div>
+
+              <button type="submit" class="btn-login-submit" id="loginSubmitBtn">
+                <span>Sign In as Samurai</span>
+                <span>➔</span>
+              </button>
+            </form>
+
+            <div class="login-divider">
+              <span>Or Quick Access</span>
+            </div>
+
+            <button type="button" class="btn-faceid-login" onclick="handleBiometricLogin()">
+              <span>⚡ Face ID / Biometric Login</span>
+            </button>
+          </div>
+
+          <div class="login-footer-links">
+            <button type="button" class="login-guest-btn" onclick="continueAsGuest()">Continue as Guest Samurai</button>
+          </div>
+        </div>
+
+        <!-- App Top Header -->
+        <div class="app-header">
+          <div class="user-profile-badge">
+            <img src="assets/author.jpg" alt="Manny" class="user-avatar" id="headerAvatar" onerror="this.src='assets/manny.jpg'">
+            <div class="user-greeting">
+              <span class="greeting-sub">Konnichiwa, Samurai 🥋</span>
+              <span class="greeting-name" id="headerUserName">Manny Anchan</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="streak-pill">
+              🔥 7 Days
+            </div>
+            <button class="btn-logout" onclick="handleLogout()" title="Log Out">⏻ Exit</button>
+          </div>
+        </div>
+
+        <!-- In-App Notification Toast -->
+        <div class="app-toast" id="appToast">Notification</div>
+
+        <!-- App Scrollable Body Content -->
+        <div class="app-body">
+          
+          <!-- TAB 1: HOME -->
+          <div class="tab-page active" id="tab-home">
+            <!-- Daily Quote Card -->
+            <div id="homeQuote"></div>
+
+            <!-- Stats Overview -->
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-val">28m</div>
+                <div class="stat-lbl">Active Today</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-val">340</div>
+                <div class="stat-lbl">Calories</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-val">100%</div>
+                <div class="stat-lbl">Ikigai Score</div>
+              </div>
+            </div>
+
+            <!-- Featured Workouts -->
+            <div class="section-header">
+              <h2>Featured Workouts</h2>
+              <a href="javascript:void(0)" onclick="switchTab('workouts')">See All</a>
+            </div>
+            <div id="featuredWorkoutsList"></div>
+          </div>
+
+          <!-- TAB 2: WORKOUTS -->
+          <div class="tab-page" id="tab-workouts">
+            <div class="section-header" style="margin-top: 6px;">
+              <h2>Samurai Routines</h2>
+            </div>
+            
+            <!-- Filter Chips -->
+            <div class="filter-chips" id="workoutFilterChips">
+              <button class="chip active" data-goal="all">All Goals</button>
+              <button class="chip" data-goal="Build Muscle">Build Muscle</button>
+              <button class="chip" data-goal="Lose Weight">Lose Weight</button>
+              <button class="chip" data-goal="Samurai Mind & Body">Mind & Body</button>
+              <button class="chip" data-goal="Stay Fit & Agile">Agility</button>
+            </div>
+
+            <div id="workoutsList"></div>
+          </div>
+
+          <!-- TAB 3: EXERCISES -->
+          <div class="tab-page" id="tab-exercises">
+            <div class="section-header" style="margin-top: 6px;">
+              <h2>Exercise Directory</h2>
+            </div>
+
+            <!-- Search Bar -->
+            <div style="margin-bottom: 14px;">
+              <input type="text" id="exerciseSearchInput" placeholder="🔍 Search exercises, muscles, equipment..." 
+                     style="width: 100%; padding: 10px 14px; background: #181926; border: 1px solid var(--card-border); border-radius: 12px; color: #fff; font-size: 13px; outline: none;">
+            </div>
+
+            <!-- Filter Chips -->
+            <div class="filter-chips" id="exerciseFilterChips">
+              <button class="chip active" data-bodypart="all">All Muscles</button>
+              <button class="chip" data-bodypart="Chest">Chest</button>
+              <button class="chip" data-bodypart="Back">Back</button>
+              <button class="chip" data-bodypart="Arms">Arms</button>
+              <button class="chip" data-bodypart="Shoulders">Shoulders</button>
+              <button class="chip" data-bodypart="Abs">Abs & Core</button>
+              <button class="chip" data-bodypart="Legs">Legs</button>
+            </div>
+
+            <div class="exercise-grid" id="exercisesGrid"></div>
+          </div>
+
+          <!-- TAB 4: NUTRITION & RECIPES -->
+          <div class="tab-page" id="tab-recipes">
+            <div class="section-header" style="margin-top: 6px;">
+              <h2>Samurai Nutrition</h2>
+            </div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">Clean, energizing recipes formulated for physical vitality and mental clarity.</p>
+            <div id="recipesList"></div>
+          </div>
+
+          <!-- TAB 5: QUOTES & MIND -->
+          <div class="tab-page" id="tab-quotes">
+            <div class="section-header" style="margin-top: 6px;">
+              <h2>Daily Samurai Wisdom</h2>
+            </div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">Inspirational teachings by Manny Anchan to elevate your spirit throughout your fitness journey.</p>
+            <div id="quotesList"></div>
+          </div>
+
+        </div>
+
+        <!-- Interactive Workout Player Fullscreen Sheet -->
+        <div class="player-overlay" id="workoutPlayer">
+          <div class="player-header">
+            <span style="font-size: 13px; font-weight: 700; color: var(--primary);" id="playerTitle">Workout Session</span>
+            <button class="player-close" onclick="closeWorkoutPlayer()">✕</button>
+          </div>
+          <div class="player-body">
+            <div class="player-img-wrap">
+              <img id="playerImg" class="player-img" src="" alt="Exercise">
+            </div>
+            <h3 class="player-exercise-title" id="playerExerciseTitle">Exercise</h3>
+            <p class="player-exercise-sub" id="playerExerciseSub">Exercise 1 of 4</p>
+
+            <!-- Circular Timer -->
+            <div class="timer-circle-wrap">
+              <svg class="timer-svg" viewBox="0 0 160 160">
+                <circle class="timer-bg-circle" cx="80" cy="80" r="70"></circle>
+                <circle class="timer-progress-circle" id="timerProgress" cx="80" cy="80" r="70"></circle>
+              </svg>
+              <div class="timer-display">
+                <span class="timer-number" id="timerNumber">45</span>
+                <span class="timer-label">Seconds</span>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="player-controls">
+              <button class="btn-player-round" onclick="prevExercise()" title="Previous Exercise">⏮️</button>
+              <button class="btn-player-round btn-player-play" onclick="toggleTimer()">
+                <span id="playBtnIcon">▶️</span>
+              </button>
+              <button class="btn-player-round" onclick="nextExercise()" title="Next Exercise">⏭️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise Detail Modal -->
+        <div class="player-overlay" id="exerciseDetailModal">
+          <div class="player-header">
+            <span style="font-size: 13px; font-weight: 700; color: var(--primary);">Exercise Technique</span>
+            <button class="player-close" onclick="closeExerciseDetail()">✕</button>
+          </div>
+          <div class="player-body" style="align-items: flex-start; text-align: left;">
+            <div class="player-img-wrap" style="height: 180px;">
+              <img id="detailImg" class="player-img" src="" alt="Detail">
+            </div>
+            <h3 class="player-exercise-title" id="detailTitle" style="margin-bottom: 4px;">Exercise Title</h3>
+            <p id="detailMeta" style="font-size: 12px; color: var(--primary); margin-bottom: 16px; font-weight: 600;">Category</p>
+            
+            <div class="stats-row" style="width: 100%; margin-bottom: 16px;">
+              <div class="stat-box">
+                <div class="stat-val" id="detailSets">4 Sets</div>
+                <div class="stat-lbl">Target</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="detailReps">12 Reps</div>
+                <div class="stat-lbl">Volume</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="detailRest">60s</div>
+                <div class="stat-lbl">Rest Interval</div>
+              </div>
+            </div>
+
+            <h4 style="font-size: 14px; color: #fff; margin-bottom: 6px;">Execution Steps:</h4>
+            <p id="detailInstructions" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;"></p>
+
+            <h4 style="font-size: 14px; color: var(--primary); margin-bottom: 6px;">Samurai Form Tip:</h4>
+            <div style="background: rgba(229, 169, 59, 0.1); border-left: 3px solid var(--primary); padding: 10px 14px; border-radius: 6px; width: 100%;">
+              <p id="detailTips" style="font-size: 12px; color: #fff; line-height: 1.5;"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipe Detail Modal -->
+        <div class="player-overlay" id="recipeDetailModal">
+          <div class="player-header">
+            <span style="font-size: 13px; font-weight: 700; color: var(--primary);">Samurai Nutrition</span>
+            <button class="player-close" onclick="closeRecipeDetail()">✕</button>
+          </div>
+          <div class="player-body" style="align-items: flex-start; text-align: left;">
+            <div class="player-img-wrap" style="height: 180px;">
+              <img id="recipeDetailImg" class="player-img" src="" alt="Recipe">
+            </div>
+            <h3 class="player-exercise-title" id="recipeDetailTitle" style="margin-bottom: 4px;">Recipe</h3>
+            <p id="recipeDetailCategory" style="font-size: 12px; color: var(--primary); margin-bottom: 16px; font-weight: 600;">Breakfast</p>
+            
+            <div class="stats-row" style="width: 100%; margin-bottom: 16px;">
+              <div class="stat-box">
+                <div class="stat-val" id="recipeDetailCalories">320 kcal</div>
+                <div class="stat-lbl">Energy</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="recipeDetailTime">10 Min</div>
+                <div class="stat-lbl">Prep Time</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="recipeDetailServings">1 Serving</div>
+                <div class="stat-lbl">Portion</div>
+              </div>
+            </div>
+
+            <h4 style="font-size: 14px; color: #fff; margin-bottom: 8px;">Ingredients:</h4>
+            <ul id="recipeDetailIngredients" style="font-size: 13px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 16px; padding-left: 20px;"></ul>
+
+            <h4 style="font-size: 14px; color: #fff; margin-bottom: 6px;">Instructions:</h4>
+            <p id="recipeDetailInstructions" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;"></p>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="app-bottom-nav">
+          <button class="nav-item active" data-tab="home">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" data-tab="workouts">
+            <svg viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>
+            <span>Workouts</span>
+          </button>
+          <button class="nav-item" data-tab="exercises">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+            <span>Exercises</span>
+          </button>
+          <button class="nav-item" data-tab="recipes">
+            <svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
+            <span>Nutrition</span>
+          </button>
+          <button class="nav-item" data-tab="quotes">
+            <svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>
+            <span>Wisdom</span>
+          </button>
+        </nav>
+
+        <!-- Home Bar Indicator -->
+        <div class="home-indicator"></div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

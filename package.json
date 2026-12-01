@@ -1,0 +1,18 @@
+{
+  "name": "happiness-samurai-mobile-app",
+  "version": "1.0.0",
+  "description": "Happiness Samurai Mobile App Simulator and Backend API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "mobile-app",
+    "simulator",
+    "happiness-samurai",
+    "fitness",
+    "ikigai"
+  ],
+  "author": "Happiness Samurai",
+  "license": "ISC"
+}
