@@ -1321,9 +1321,9 @@ function renderPlayerSetDots(exercise) {
   if (prHint) {
     const pr = getExercisePrRecord(exercise.id);
     if (pr && pr.bestWeight > 0) {
-      prHint.textContent = `PR: ${pr.bestWeight}${pr.unit || 'kg'} × ${pr.bestReps}`;
+      prHint.textContent = `Set ${currentSetIndex}/${totalSetsForExercise} · PR ${pr.bestWeight}${pr.unit || 'kg'}`;
     } else if (pr && pr.bestReps > 0) {
-      prHint.textContent = `PR: ${pr.bestReps} ${parseExerciseDefaultReps(exercise).unitLabel}`;
+      prHint.textContent = `Set ${currentSetIndex}/${totalSetsForExercise} · PR ${pr.bestReps}${parseExerciseDefaultReps(exercise).unitLabel === 'sec' ? 's' : ''}`;
     } else {
       prHint.textContent = `Set ${currentSetIndex} of ${totalSetsForExercise}`;
     }
@@ -1332,12 +1332,12 @@ function renderPlayerSetDots(exercise) {
   const doneLabel = document.getElementById('playerCompleteSetLabel');
   if (doneLabel) {
     const isFinalSet = currentSetIndex >= totalSetsForExercise && currentExerciseIndex >= (currentWorkout?.exerciseIds?.length || 1) - 1;
-    doneLabel.textContent = isFinalSet ? 'Finish Workout' : `Done Set ${currentSetIndex}/${totalSetsForExercise}`;
+    doneLabel.textContent = isFinalSet ? 'Finish' : 'Done';
   }
 
   const repsPillEl = document.getElementById('playerRepsInfo');
   if (repsPillEl) {
-    repsPillEl.textContent = `Set ${currentSetIndex}/${totalSetsForExercise} · ${exercise.reps}`;
+    repsPillEl.textContent = `${totalSetsForExercise} × ${exercise.reps}`;
   }
 }
 
@@ -1361,7 +1361,9 @@ function hydratePlayerLogInputs(exercise) {
   const isBodyweight = String(exercise.equipment || '').toLowerCase().includes('bodyweight');
 
   if (weightGroup) {
-    weightGroup.classList.toggle('is-disabled', isBodyweight && !lastInSession?.weight && !(pr?.lastWeight > 0));
+    const hideWeight = isBodyweight && !lastInSession?.weight && !(pr?.lastWeight > 0);
+    weightGroup.style.display = hideWeight ? 'none' : 'inline-flex';
+    document.getElementById('playerRepsGroup')?.classList.toggle('has-weight-divider', !hideWeight);
   }
   if (weightInput) {
     const w = lastInSession ? lastInSession.weight : (pr?.lastWeight ?? (isBodyweight ? 0 : 10));
@@ -1374,6 +1376,21 @@ function hydratePlayerLogInputs(exercise) {
   if (repsUnit) {
     repsUnit.textContent = parsed.unitLabel;
   }
+}
+
+function formatConciseStepBullets(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return ['Follow controlled form and steady breathing.'];
+  const chunks = raw
+    .split(/(?:\.\s+|;\s+)/)
+    .map(s => s.replace(/\.+$/, '').trim())
+    .filter(Boolean);
+  if (chunks.length >= 2) return chunks.slice(0, 4);
+  const clauses = raw
+    .split(/,\s+(?:then|and|while)\s+|,\s+/)
+    .map(s => s.replace(/\.+$/, '').trim())
+    .filter(Boolean);
+  return clauses.slice(0, 4);
 }
 
 function startLoopingVideo(videoEl, src, shouldAutoplay = true) {
@@ -1450,7 +1467,7 @@ function loadCurrentPlayerExercise(preserveSetIndex = false) {
 
   document.getElementById('playerTitle').textContent = currentWorkout.title;
   document.getElementById('playerExerciseTitle').textContent = exercise.title;
-  document.getElementById('playerExerciseSub').textContent = `Exercise ${currentExerciseIndex + 1} of ${currentWorkout.exerciseIds.length} · ${exercise.bodypart} · Set ${currentSetIndex}/${totalSetsForExercise}`;
+  document.getElementById('playerExerciseSub').textContent = `Exercise ${currentExerciseIndex + 1} of ${currentWorkout.exerciseIds.length} · ${exercise.bodypart}`;
 
   const playerImg = document.getElementById('playerImg');
   const playerVideo = document.getElementById('playerHeroVideo');
@@ -1466,7 +1483,7 @@ function loadCurrentPlayerExercise(preserveSetIndex = false) {
     playerVideo.style.setProperty('object-position', getExerciseVideoFocus(exercise, false), 'important');
     if (playerImg) playerImg.style.display = 'none';
     if (badgeEl && badgeTextEl) {
-      badgeTextEl.textContent = `SET ${currentSetIndex} OF ${totalSetsForExercise} · TAP ▶ TO START`;
+      badgeTextEl.textContent = 'READY · TAP PLAY';
       badgeEl.style.display = 'inline-flex';
     }
   } else {
@@ -1479,7 +1496,7 @@ function loadCurrentPlayerExercise(preserveSetIndex = false) {
       playerImg.style.display = 'block';
     }
     if (badgeEl && badgeTextEl) {
-      badgeTextEl.textContent = `SET ${currentSetIndex} OF ${totalSetsForExercise} · TAP ▶ TO START`;
+      badgeTextEl.textContent = 'READY · TAP PLAY';
       badgeEl.style.display = 'inline-flex';
     }
   }
@@ -1487,8 +1504,9 @@ function loadCurrentPlayerExercise(preserveSetIndex = false) {
   const instEl = document.getElementById('playerInstructions');
   const tipEl = document.getElementById('playerTips');
   const timeEl = document.getElementById('playerWorkoutTime');
-  if (instEl) instEl.textContent = exercise.instructions || 'Perform each repetition with steady, controlled movement.';
-  if (tipEl) tipEl.textContent = exercise.tips ? `Tip: ${exercise.tips}` : 'Keep your breathing rhythmic and posture aligned.';
+  const conciseBullets = formatConciseStepBullets(exercise.instructions);
+  if (instEl) instEl.textContent = conciseBullets.slice(0, 2).join(' · ') + '.';
+  if (tipEl) tipEl.textContent = exercise.tips ? `Tip: ${exercise.tips.replace(/\.+$/, '')}.` : '';
   if (timeEl) timeEl.textContent = `${parseInt(currentWorkout.duration, 10) || 30}m · ${restSecs}s Rest`;
 
   hydratePlayerLogInputs(exercise);
@@ -1542,11 +1560,11 @@ function syncPlayerVideoWithTimer(state) {
   if (badgeEl && badgeTextEl) {
     badgeEl.style.display = 'inline-flex';
     if (state === 'start') {
-      badgeTextEl.textContent = `SET ${currentSetIndex} OF ${totalSetsForExercise} · ${hasVideo ? '45s HD DEMO' : 'ACTIVE'}`;
+      badgeTextEl.textContent = hasVideo ? 'LIVE DEMO · ACTIVE' : 'ACTIVE';
     } else if (state === 'reset') {
-      badgeTextEl.textContent = `SET ${currentSetIndex} OF ${totalSetsForExercise} · TAP ▶ TO START`;
+      badgeTextEl.textContent = 'READY · TAP PLAY';
     } else {
-      badgeTextEl.textContent = `SET ${currentSetIndex} PAUSED · TAP ▶ TO RESUME`;
+      badgeTextEl.textContent = 'PAUSED';
     }
   }
 }
@@ -2251,7 +2269,7 @@ function openExerciseDetail(id) {
     detailVideo.style.setProperty('object-position', getExerciseVideoFocus(exercise, true), 'important');
     if (detailImg) detailImg.style.display = 'none';
     if (detailCue && detailCueText) {
-      detailCueText.textContent = '45s HD DEMO · LOOPING';
+      detailCueText.textContent = 'LIVE HD DEMO';
       detailCue.style.display = 'inline-flex';
     }
   } else {
@@ -2266,18 +2284,22 @@ function openExerciseDetail(id) {
     if (detailCue) detailCue.style.display = 'none';
   }
   document.getElementById('detailTitle').textContent = exercise.title;
-  document.getElementById('detailMeta').textContent = `${exercise.bodypart} • ${exercise.equipment} • ${exercise.level}`;
+  document.getElementById('detailMeta').textContent = `${exercise.bodypart} · ${exercise.equipment} · ${exercise.level}`;
   document.getElementById('detailSets').textContent = `${exercise.sets} Sets`;
   document.getElementById('detailReps').textContent = `${exercise.reps} Reps`;
   document.getElementById('detailRest').textContent = `${exercise.rest}s Rest`;
-  document.getElementById('detailInstructions').textContent = exercise.instructions;
+  const instWrap = document.getElementById('detailInstructions');
+  if (instWrap) {
+    const steps = formatConciseStepBullets(exercise.instructions);
+    instWrap.innerHTML = steps.map(s => `<div class="detail-bullet-item"><span class="detail-bullet-dot" aria-hidden="true"></span><span>${s}</span></div>`).join('');
+  }
   document.getElementById('detailTips').textContent = exercise.tips;
 
   const prBanner = document.getElementById('detailPrBanner');
   if (prBanner) {
     const pr = getExercisePrRecord(exercise.id);
     if (pr && pr.bestWeight > 0) {
-      prBanner.textContent = `🏆 Personal Best: ${pr.bestWeight}${pr.unit || 'kg'} × ${pr.bestReps} reps · Est. 1RM ${pr.est1RM || pr.bestWeight}${pr.unit || 'kg'}`;
+      prBanner.textContent = `🏆 PR: ${pr.bestWeight}${pr.unit || 'kg'} × ${pr.bestReps} · Est. 1RM ${pr.est1RM || pr.bestWeight}${pr.unit || 'kg'}`;
       prBanner.style.display = 'inline-flex';
     } else if (pr && pr.bestReps > 0) {
       prBanner.textContent = `🏆 Personal Best: ${pr.bestReps} ${parseExerciseDefaultReps(exercise).unitLabel}`;

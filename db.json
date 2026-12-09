@@ -784,7 +784,7 @@
         "lastWeight": 2.5,
         "lastReps": 12,
         "unit": "kg",
-        "updatedAt": "2026-12-09T17:51:29.906Z"
+        "updatedAt": "2026-12-09T18:03:47.288Z"
       },
       "2": {
         "exerciseId": 2,
@@ -796,7 +796,19 @@
         "lastWeight": 12.5,
         "lastReps": 12,
         "unit": "kg",
-        "updatedAt": "2026-12-09T17:38:56.687Z"
+        "updatedAt": "2026-12-09T18:00:33.017Z"
+      },
+      "7": {
+        "exerciseId": 7,
+        "title": "Tricep Cable Rope Pushdown",
+        "bestWeight": 7.5,
+        "bestReps": 15,
+        "bestVolume": 112.5,
+        "est1RM": 11.3,
+        "lastWeight": 7.5,
+        "lastReps": 15,
+        "unit": "kg",
+        "updatedAt": "2026-12-09T18:00:54.171Z"
       }
     },
     "weeklyGoal": 5
@@ -1083,7 +1095,7 @@
             "lastWeight": 2.5,
             "lastReps": 12,
             "unit": "kg",
-            "updatedAt": "2026-12-09T17:51:29.907Z"
+            "updatedAt": "2026-12-09T18:03:47.288Z"
           },
           "2": {
             "exerciseId": 2,
@@ -1095,7 +1107,19 @@
             "lastWeight": 12.5,
             "lastReps": 12,
             "unit": "kg",
-            "updatedAt": "2026-12-09T17:38:56.688Z"
+            "updatedAt": "2026-12-09T18:00:33.017Z"
+          },
+          "7": {
+            "exerciseId": 7,
+            "title": "Tricep Cable Rope Pushdown",
+            "bestWeight": 7.5,
+            "bestReps": 15,
+            "bestVolume": 112.5,
+            "est1RM": 11.3,
+            "lastWeight": 7.5,
+            "lastReps": 15,
+            "unit": "kg",
+            "updatedAt": "2026-12-09T18:00:54.171Z"
           }
         },
         "weeklyGoal": 5
