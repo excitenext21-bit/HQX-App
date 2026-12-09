@@ -2795,6 +2795,7 @@ function toggleReportingSection(forceOpen) {
     togglePrimaryGoalSection(false);
     toggleNotifSection(false);
     renderProfileReport();
+    setTimeout(() => drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 140);
   }
 }
 
@@ -2894,10 +2895,10 @@ function renderProfileReport() {
   const mEl = document.getElementById('repMinutes');
   const cEl = document.getElementById('repCalories');
   const dEl = document.getElementById('repDays');
-  if (wEl) wEl.textContent = String(totalWorkouts);
-  if (mEl) mEl.textContent = `${totalMinutes}m`;
-  if (cEl) cEl.textContent = String(totalCalories);
-  if (dEl) dEl.textContent = String(activeDays);
+  if (wEl) wEl.textContent = totalWorkouts.toLocaleString();
+  if (mEl) mEl.textContent = `${totalMinutes.toLocaleString()}m`;
+  if (cEl) cEl.textContent = totalCalories.toLocaleString();
+  if (dEl) dEl.textContent = activeDays.toLocaleString();
 
   const listEl = document.getElementById('reportBreakdownList');
   if (!listEl) return;
@@ -2905,17 +2906,50 @@ function renderProfileReport() {
     listEl.innerHTML = `<div class="report-day-row"><span class="report-day-detail">No activity recorded for this period.</span></div>`;
     return;
   }
+
   listEl.innerHTML = rows.map(r => {
-    const summaryText = r.sessions.length > 0
-      ? r.sessions.map(s => s.type === 'workout' ? `${s.title} (${s.minutes}m)` : s.title).join(' · ')
-      : `${r.workouts} workout${r.workouts === 1 ? '' : 's'} · Daily Check-in`;
+    const grouped = new Map();
+    let hasCheckin = false;
+    r.sessions.forEach(s => {
+      if (s.type === 'workout') {
+        const key = String(s.title || 'Samurai Workout').trim();
+        const prev = grouped.get(key) || { title: key, count: 0, minutes: 0 };
+        prev.count += 1;
+        prev.minutes += Number(s.minutes) || 0;
+        grouped.set(key, prev);
+      } else {
+        hasCheckin = true;
+      }
+    });
+
+    const items = Array.from(grouped.values()).sort((a, b) => b.count - a.count || b.minutes - a.minutes);
+    let breakdownHtml = '';
+    if (items.length > 0) {
+      breakdownHtml = items.map(it => `
+        <div class="report-session-item">
+          <span class="report-session-name">${it.title}</span>
+          <span class="report-session-meta">${it.count > 1 ? `×${it.count} · ` : ''}${it.minutes}m</span>
+        </div>
+      `).join('');
+      if (hasCheckin) {
+        breakdownHtml += `<div class="report-session-item is-checkin"><span class="report-session-name">Daily Check-In</span><span class="report-session-meta">✓</span></div>`;
+      }
+    } else if (r.workouts > 0) {
+      breakdownHtml = `<div class="report-session-item"><span class="report-session-name">${r.workouts} workout${r.workouts === 1 ? '' : 's'} completed</span><span class="report-session-meta">${r.minutes}m</span></div>`;
+    } else {
+      breakdownHtml = `<div class="report-session-item is-checkin"><span class="report-session-name">Daily Samurai Check-In</span><span class="report-session-meta">✓</span></div>`;
+    }
+
+    const displayDate = r.date === todayKey ? `Today · ${r.date}` : r.date;
     return `
       <div class="report-day-row">
-        <div>
-          <div class="report-day-date">${r.date}</div>
-          <div class="report-day-detail">${summaryText}</div>
+        <div class="report-day-head">
+          <span class="report-day-date">${displayDate}</span>
+          <span class="report-day-metrics">${r.workouts}w · ${r.minutes.toLocaleString()}m · ${r.calories.toLocaleString()} kcal</span>
         </div>
-        <div class="report-day-metrics">${r.minutes}m · ${r.calories} kcal</div>
+        <div class="report-session-list">
+          ${breakdownHtml}
+        </div>
       </div>
     `;
   }).join('');
@@ -4217,17 +4251,20 @@ function syncDynamicTaxonomyUI() {
   if (bpContainer && Array.isArray(APP_DATA.bodyparts) && APP_DATA.bodyparts.length > 0) {
     const activeBp = bpContainer.querySelector('.chip.active')?.getAttribute('data-bodypart') || 'all';
     const chips = [
-      `<button class="chip ${activeBp === 'all' ? 'active' : ''}" data-bodypart="all">All Muscles</button>`,
+      `<button class="chip ${activeBp === 'all' ? 'active' : ''}" data-bodypart="all">All</button>`,
       ...APP_DATA.bodyparts.map(b => {
         const isActive = activeBp === b.title;
         return `<button class="chip ${isActive ? 'active' : ''}" data-bodypart="${b.title}">${b.title}</button>`;
       })
     ];
     bpContainer.innerHTML = chips.join('');
+    enableGrabScroll(bpContainer);
     bpContainer.querySelectorAll('.chip').forEach(chip => {
       chip.addEventListener('click', function () {
+        if (bpContainer.dataset.dragged) return;
         bpContainer.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
         this.classList.add('active');
+        this.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         const searchVal = document.getElementById('exerciseSearchInput')?.value || '';
         renderExercisesScreen(this.getAttribute('data-bodypart'), searchVal);
       });

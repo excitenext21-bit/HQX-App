@@ -519,12 +519,12 @@
     }
   ],
   "stats": {
-    "completedWorkouts": 47,
-    "totalMinutes": 1440,
-    "totalCalories": 12295,
+    "completedWorkouts": 48,
+    "totalMinutes": 1470,
+    "totalCalories": 12615,
     "streakDays": 1,
-    "streakMinutes": 1275,
-    "streakCalories": 10835,
+    "streakMinutes": 1305,
+    "streakCalories": 11155,
     "longestStreak": 7,
     "lastCompletedDate": "2026-12-09",
     "activityDates": [
@@ -556,10 +556,17 @@
         "workouts": 2
       },
       "2026-12-09": {
-        "minutes": 1275,
-        "calories": 10835,
-        "workouts": 42,
+        "minutes": 1305,
+        "calories": 11155,
+        "workouts": 43,
         "sessions": [
+          {
+            "type": "workout",
+            "title": "High-Energy Samurai Cardio",
+            "minutes": 30,
+            "calories": 320,
+            "at": "2026-12-09T18:11:45.573Z"
+          },
           {
             "type": "workout",
             "title": "Warrior Full Body Strength",
@@ -762,13 +769,6 @@
             "minutes": 45,
             "calories": 380,
             "at": "2026-12-09T12:52:47.302Z"
-          },
-          {
-            "type": "workout",
-            "title": "Iron Core & Balance Flow",
-            "minutes": 25,
-            "calories": 210,
-            "at": "2026-12-09T12:47:30.855Z"
           }
         ]
       }
@@ -784,7 +784,7 @@
         "lastWeight": 2.5,
         "lastReps": 12,
         "unit": "kg",
-        "updatedAt": "2026-12-09T18:03:47.288Z"
+        "updatedAt": "2026-12-09T18:18:18.485Z"
       },
       "2": {
         "exerciseId": 2,
@@ -824,18 +824,18 @@
       "goal": "Lose Weight",
       "provider": "Email",
       "avatar": "assets/author.jpg",
-      "updatedAt": "2026-12-09T17:22:56.932Z",
+      "updatedAt": "2026-12-09T18:27:47.423Z",
       "id": 1,
       "passwordSalt": "1ad932070d5e0d65b647590b32e9d3b9",
       "passwordHash": "fc821840f53408b5213c1c0678806b787b7b667256b663249c0108564f714f5d11bb1f9cf661df74a6aad8095c34c38b81c59ce1884febc28bd6f31f71c692f0",
       "lastLoginAt": "2026-12-09T12:44:49.068Z",
       "stats": {
-        "completedWorkouts": 47,
-        "totalMinutes": 1440,
-        "totalCalories": 12295,
+        "completedWorkouts": 48,
+        "totalMinutes": 1470,
+        "totalCalories": 12615,
         "streakDays": 1,
-        "streakMinutes": 1275,
-        "streakCalories": 10835,
+        "streakMinutes": 1305,
+        "streakCalories": 11155,
         "longestStreak": 7,
         "lastCompletedDate": "2026-12-09",
         "activityDates": [
@@ -867,10 +867,17 @@
             "workouts": 2
           },
           "2026-12-09": {
-            "minutes": 1275,
-            "calories": 10835,
-            "workouts": 42,
+            "minutes": 1305,
+            "calories": 11155,
+            "workouts": 43,
             "sessions": [
+              {
+                "type": "workout",
+                "title": "High-Energy Samurai Cardio",
+                "minutes": 30,
+                "calories": 320,
+                "at": "2026-12-09T18:11:45.573Z"
+              },
               {
                 "type": "workout",
                 "title": "Warrior Full Body Strength",
@@ -1073,13 +1080,6 @@
                 "minutes": 45,
                 "calories": 380,
                 "at": "2026-12-09T12:52:47.303Z"
-              },
-              {
-                "type": "workout",
-                "title": "Iron Core & Balance Flow",
-                "minutes": 25,
-                "calories": 210,
-                "at": "2026-12-09T12:47:30.855Z"
               }
             ]
           }
@@ -1095,7 +1095,7 @@
             "lastWeight": 2.5,
             "lastReps": 12,
             "unit": "kg",
-            "updatedAt": "2026-12-09T18:03:47.288Z"
+            "updatedAt": "2026-12-09T18:18:18.485Z"
           },
           "2": {
             "exerciseId": 2,
@@ -1130,13 +1130,15 @@
         "streak": true,
         "updates": true,
         "quote": true,
-        "nutrition": false,
+        "nutrition": true,
         "reminderTime": "06:30",
         "readIds": [
           "done_today_2026-12-09",
           "milestone_streak_7",
           "studio_featured_post_1",
-          "daily_quote_2026-12-09_1"
+          "daily_quote_2026-12-09_1",
+          "milestone_prs_1",
+          "milestone_prs_3"
         ],
         "lastReminderDate": ""
       }

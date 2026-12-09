@@ -3042,8 +3042,12 @@ select.login-input option {
   display: none;
   align-items: flex-start;
   justify-content: center;
-  padding: 12px 18px 14px;
-  overflow-y: hidden;
+  padding: 12px 18px 34px;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
 .profile-modal-backdrop::-webkit-scrollbar {
@@ -3060,7 +3064,7 @@ select.login-input option {
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 0 0 18px;
+  padding: 0 0 36px;
   box-shadow: none;
 }
 
@@ -3270,7 +3274,7 @@ select.login-input option {
 }
 
 .profile-personal-drawer.open {
-  max-height: 760px;
+  max-height: 2600px;
   padding: 12px 2px 16px;
   border-bottom: 1px solid rgba(255, 228, 204, 0.1);
 }
@@ -5289,21 +5293,34 @@ video.exercise-detail-video {
 .report-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
+  padding: 10px 0;
+  margin-bottom: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .report-kpi-item {
-  background: rgba(255, 238, 222, 0.05);
-  border-radius: 12px;
-  padding: 8px 4px;
+  position: relative;
+  background: transparent;
+  border-radius: 0;
+  padding: 2px 4px;
   text-align: center;
+}
+
+.report-kpi-item + .report-kpi-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .report-kpi-item strong {
   display: block;
   font-family: 'Outfit', sans-serif;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   color: #ffffff;
 }
@@ -5312,16 +5329,15 @@ video.exercise-detail-video {
   font-family: 'Outfit', sans-serif;
   font-size: 9.5px;
   font-weight: 300;
-  color: rgba(255, 244, 234, 0.6);
+  color: rgba(255, 244, 234, 0.56);
 }
 
 .report-breakdown-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 185px;
-  overflow-y: auto;
-  scrollbar-width: none;
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
 }
 
 .report-breakdown-list::-webkit-scrollbar {
@@ -5330,33 +5346,77 @@ video.exercise-detail-video {
 
 .report-day-row {
   display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 248, 240, 0.04);
+  font-family: 'Outfit', sans-serif;
+}
+
+.report-day-head {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
-  border-radius: 11px;
-  background: rgba(255, 238, 222, 0.04);
-  font-family: 'Outfit', sans-serif;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .report-day-date {
   font-size: 11.5px;
-  font-weight: 400;
+  font-weight: 500;
   color: #ffffff;
 }
 
 .report-day-detail {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 300;
-  color: rgba(255, 244, 234, 0.62);
+  color: rgba(255, 244, 234, 0.65);
 }
 
 .report-day-metrics {
-  font-size: 11px;
-  font-weight: 400;
+  font-size: 10.5px;
+  font-weight: 500;
   color: #fde047;
   text-align: right;
   flex-shrink: 0;
+}
+
+.report-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.report-session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.report-session-name {
+  color: rgba(255, 250, 245, 0.86);
+  font-weight: 300;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.report-session-meta {
+  color: rgba(253, 224, 71, 0.85);
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.report-session-item.is-checkin .report-session-name,
+.report-session-item.is-checkin .report-session-meta {
+  color: rgba(255, 244, 234, 0.56);
 }
 
 /* =========================================================
@@ -5797,38 +5857,54 @@ video.exercise-detail-video {
 
 .exercise-filter-chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  overflow-x: visible;
-  padding-bottom: 4px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 3px;
   margin-bottom: 16px;
+  background: rgba(255, 238, 222, 0.055);
+  border: 1px solid rgba(255, 228, 204, 0.09);
+  border-radius: 999px;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.exercise-filter-chips.is-grabbing {
+  cursor: grabbing;
 }
 
 .exercise-filter-chips .chip {
-  background: rgba(255, 238, 222, 0.06);
-  color: rgba(255, 244, 234, 0.78);
-  border: 1px solid rgba(255, 228, 204, 0.12);
-  padding: 7px 13px;
+  background: transparent;
+  color: rgba(255, 244, 234, 0.65);
+  border: none;
+  padding: 7px 14px;
   border-radius: 999px;
   font-family: 'Outfit', sans-serif;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 300;
   letter-spacing: 0.15px;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  white-space: nowrap;
+  flex-shrink: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .exercise-filter-chips .chip:hover {
-  background: rgba(253, 224, 71, 0.14);
-  border-color: rgba(253, 224, 71, 0.35);
+  background: rgba(255, 244, 234, 0.08);
+  border: none;
   color: #fde047;
 }
 
 .exercise-filter-chips .chip.active {
   background: #fde047;
-  color: #16110c;
-  border-color: #fde047;
+  color: #14100d;
+  border: none;
   font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .exercise-thumb-img,
