@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happiness Samurai — Web Admin Portal</title>
+  <link rel="shortcut icon" href="assets/logo.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- Admin Login Gate -->
+  <div class="admin-login-gate" id="adminLoginGate">
+    <div class="login-card">
+      <img src="assets/logo.jpg" alt="Logo" class="login-logo">
+      <h1>Happiness <span>Samurai</span></h1>
+      <p class="login-sub">Web Admin Portal &amp; Content Manager</p>
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label>Admin Username or Email</label>
+          <input type="text" id="adminUser" value="admin" required placeholder="admin">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="adminPass" value="samurai123" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-primary btn-full">Sign In to Admin Portal</button>
+        <p class="login-hint">Demo credentials pre-filled: <code>admin</code> / <code>samurai123</code></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Admin Shell -->
+  <div class="admin-shell" id="adminShell" style="display:none;">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/logo.jpg" alt="Logo">
+        <div>
+          <div class="brand-name">Happiness Samurai</div>
+          <div class="brand-tag">Web Admin CMS</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-link active" data-section="dashboard" onclick="switchSection('dashboard')">📊 Dashboard</button>
+        <button class="nav-link" data-section="workouts" onclick="switchSection('workouts')">🏋️ Workouts</button>
+        <button class="nav-link" data-section="exercises" onclick="switchSection('exercises')">💪 Exercises</button>
+        <button class="nav-link" data-section="recipes" onclick="switchSection('recipes')">🥗 Nutrition &amp; Recipes</button>
+        <button class="nav-link" data-section="quotes" onclick="switchSection('quotes')">⚡ Wisdom &amp; Quotes</button>
+        <button class="nav-link" data-section="posts" onclick="switchSection('posts')">📰 Blog &amp; Articles</button>
+        <button class="nav-link" data-section="users" onclick="switchSection('users')">👥 Users &amp; Profiles</button>
+        <button class="nav-link" data-section="taxonomy" onclick="switchSection('taxonomy')">🏷️ Goals, Levels &amp; Gear</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="btn-outline btn-full" style="text-align:center;text-decoration:none;">📱 Open Mobile App</a>
+        <button class="btn-danger-outline btn-full" onclick="handleAdminLogout()">⏻ Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h2 id="sectionTitle">Dashboard Overview</h2>
+          <p class="topbar-sub">Changes made here sync live to the Happiness Samurai Mobile App</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-pill">● Wired to Mobile App</span>
+          <div class="admin-user-pill">
+            <img src="assets/author.jpg" onerror="this.src='assets/manny.jpg'" alt="Admin">
+            <span id="adminDisplayName">Manny Anchan</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Section: Dashboard -->
+      <section class="admin-section active" id="sec-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="dashboard-split">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Quick Content Actions</h3>
+            </div>
+            <div class="quick-actions-grid">
+              <button class="quick-btn" onclick="switchSection('workouts'); openModal('workouts')">➕ Add New Workout</button>
+              <button class="quick-btn" onclick="switchSection('exercises'); openModal('exercises')">➕ Add New Exercise</button>
+              <button class="quick-btn" onclick="switchSection('recipes'); openModal('recipes')">➕ Add New Recipe</button>
+              <button class="quick-btn" onclick="switchSection('quotes'); openModal('quotes')">➕ Add Samurai Quote</button>
+              <button class="quick-btn" onclick="switchSection('posts'); openModal('posts')">➕ Publish Blog Post</button>
+              <a href="/" target="_blank" class="quick-btn" style="text-decoration:none;">📱 Launch Mobile Simulator</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Recent Workouts in Mobile App</h3>
+              <button class="btn-sm" onclick="switchSection('workouts')">Manage All</button>
+            </div>
+            <div id="dashboardRecentWorkouts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Workouts -->
+      <section class="admin-section" id="sec-workouts">
+        <div class="section-toolbar">
+          <input type="text" class="search-input" id="search-workouts" placeholder="Search workouts..." oninput="renderWorkoutsTable()">
+          <button class="btn-primary" onclick="openModal('workouts')">+ Add Workout</button>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Workout</th>
+                <th>Goal</th>
+                <th>Level</th>
+                <th>Duration / Cal</th>
+                <th>Exercises</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-workouts"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section: Exercises -->
+      <section class="admin-section" id="sec-exercises">
+        <div class="section-toolbar">
+          <input type="text" class="search-input" id="search-exercises" placeholder="Search exercises..." oninput="renderExercisesTable()">
+          <button class="btn-primary" onclick="openModal('exercises')">+ Add Exercise</button>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Exercise</th>
+                <th>Body Part</th>
+                <th>Equipment</th>
+                <th>Level</th>
+                <th>Sets / Reps / Rest</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-exercises"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section: Recipes -->
+      <section class="admin-section" id="sec-recipes">
+        <div class="section-toolbar">
+          <input type="text" class="search-input" id="search-recipes" placeholder="Search recipes..." oninput="renderRecipesTable()">
+          <button class="btn-primary" onclick="openModal('recipes')">+ Add Recipe</button>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Recipe</th>
+                <th>Category</th>
+                <th>Calories</th>
+                <th>Time / Servings</th>
+                <th>Ingredients</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-recipes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section: Quotes -->
+      <section class="admin-section" id="sec-quotes">
+        <div class="section-toolbar">
+          <input type="text" class="search-input" id="search-quotes" placeholder="Search quotes..." oninput="renderQuotesTable()">
+          <button class="btn-primary" onclick="openModal('quotes')">+ Add Quote</button>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Quote</th>
+                <th>Author</th>
+                <th>Book</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-quotes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section: Posts -->
+      <section class="admin-section" id="sec-posts">
+        <div class="section-toolbar">
+          <input type="text" class="search-input" id="search-posts" placeholder="Search articles..." oninput="renderPostsTable()">
+          <button class="btn-primary" onclick="openModal('posts')">+ Add Article</button>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Tag</th>
+                <th>Date</th>
+                <th>Summary</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-posts"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section: Users & Profiles -->
+      <section class="admin-section" id="sec-users">
+        <div class="section-toolbar">
+          <input type="text" class="search-input" id="search-users" placeholder="Search users by name, email, phone, profession..." oninput="renderUsersTable()">
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Gender</th>
+                <th>DOB</th>
+                <th>Profession</th>
+                <th>Goal</th>
+                <th>Provider</th>
+                <th>Profile %</th>
+                <th>Streak &amp; Activity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-users"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section: Taxonomy -->
+      <section class="admin-section" id="sec-taxonomy">
+        <div class="taxonomy-grid" id="taxonomyGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CRUD Modal -->
+  <div class="modal-backdrop" id="crudModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Edit Item</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <form id="crudForm" onsubmit="saveModalForm(event)">
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Save &amp; Sync to App</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Activity & Reporting Modal -->
+  <div class="modal-backdrop" id="userReportModal">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="userReportTitle">User Activity &amp; Reporting</h3>
+          <div id="userReportSub" style="font-size:12px;color:#aaa;margin-top:2px;"></div>
+        </div>
+        <button class="modal-close" onclick="closeUserReportModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="admin-report-tabs" id="adminReportTabs">
+          <button type="button" class="admin-report-tab active" data-period="daily" onclick="setAdminReportPeriod('daily')">Daily</button>
+          <button type="button" class="admin-report-tab" data-period="weekly" onclick="setAdminReportPeriod('weekly')">Weekly</button>
+          <button type="button" class="admin-report-tab" data-period="monthly" onclick="setAdminReportPeriod('monthly')">Monthly</button>
+          <button type="button" class="admin-report-tab" data-period="quarterly" onclick="setAdminReportPeriod('quarterly')">Quarterly</button>
+          <button type="button" class="admin-report-tab" data-period="calendar" onclick="setAdminReportPeriod('calendar')">Calendar</button>
+        </div>
+
+        <div id="adminReportCalendarWrap" style="display:none;margin-bottom:12px;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label for="adminReportFrom" style="font-size:12px;color:#bbb;">From:</label>
+          <input type="date" id="adminReportFrom" onchange="renderAdminUserReport()" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#1b1d28;color:#fff;">
+          <label for="adminReportTo" style="font-size:12px;color:#bbb;">To:</label>
+          <input type="date" id="adminReportTo" onchange="renderAdminUserReport()" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#1b1d28;color:#fff;">
+        </div>
+
+        <div id="adminReportRangeLabel" style="font-size:12px;color:var(--primary);margin-bottom:10px;"></div>
+
+        <div class="admin-report-kpis">
+          <div class="admin-report-kpi"><strong id="admRepWorkouts">0</strong><span>Workouts</span></div>
+          <div class="admin-report-kpi"><strong id="admRepMinutes">0m</strong><span>Active Time</span></div>
+          <div class="admin-report-kpi"><strong id="admRepCalories">0</strong><span>Calories</span></div>
+          <div class="admin-report-kpi"><strong id="admRepDays">0</strong><span>Active Days</span></div>
+        </div>
+
+        <div id="adminReportList" class="admin-report-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="closeUserReportModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="admin-toast" id="adminToast">Saved</div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

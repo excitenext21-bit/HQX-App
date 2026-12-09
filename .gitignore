@@ -1,0 +1,12 @@
+# Deployment bundles and archives (exceed GitHub 100 MB file limit / duplicate mirrors)
+*.zip
+HQX-App-Hostinger/
+
+# Unused legacy 3D GLB assets replaced by HD exercise demo videos
+assets/models/
+
+# Dependencies, OS clutter & logs
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

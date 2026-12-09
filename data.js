@@ -45,8 +45,8 @@ const APP_DATA = {
       level: "Beginner",
       duration: "20 Min",
       calories: "160 kcal",
-      image: "workout_1519944619.jpg",
-      exerciseIds: [3, 6, 5]
+      image: "hero-1.jpg",
+      exerciseIds: [9, 5, 12]
     },
     {
       id: 2,
@@ -56,8 +56,8 @@ const APP_DATA = {
       level: "Intermediate",
       duration: "45 Min",
       calories: "380 kcal",
-      image: "workout_1519944854.jpg",
-      exerciseIds: [1, 2, 8, 4]
+      image: "hero-2.jpg",
+      exerciseIds: [1, 8, 4, 2]
     },
     {
       id: 3,
@@ -67,8 +67,8 @@ const APP_DATA = {
       level: "Intermediate",
       duration: "30 Min",
       calories: "320 kcal",
-      image: "workout_1519945022.jpg",
-      exerciseIds: [3, 6, 7]
+      image: "hero-3.jpg",
+      exerciseIds: [10, 3, 7]
     },
     {
       id: 4,
@@ -78,8 +78,8 @@ const APP_DATA = {
       level: "Beginner",
       duration: "25 Min",
       calories: "210 kcal",
-      image: "workout_1519945281.jpg",
-      exerciseIds: [6, 3, 5]
+      image: "hero-4.jpg",
+      exerciseIds: [11, 6, 3]
     },
     {
       id: 5,
@@ -89,8 +89,8 @@ const APP_DATA = {
       level: "Advanced",
       duration: "50 Min",
       calories: "440 kcal",
-      image: "workout_1519945561.jpg",
-      exerciseIds: [1, 8, 2, 7]
+      image: "hero-5.jpg",
+      exerciseIds: [2, 4, 7, 8]
     },
     {
       id: 6,
@@ -100,8 +100,8 @@ const APP_DATA = {
       level: "Beginner",
       duration: "15 Min",
       calories: "85 kcal",
-      image: "workout_1519945666.jpg",
-      exerciseIds: [3, 6]
+      image: "hero-6.jpg",
+      exerciseIds: [12, 9, 6]
     }
   ],
 
@@ -115,7 +115,8 @@ const APP_DATA = {
       sets: 4,
       reps: "10-12",
       rest: 60,
-      image: "exercise_1519883084.jpg",
+      image: "ex-1.jpg",
+      video: "videos/ex-1.mp4",
       instructions: "Set bench to 30-45 degree angle. Press dumbbells upward with controlled speed, squeeze pectorals at the peak, then lower slowly with elbows at 45 degrees.",
       tips: "Keep shoulder blades retracted and feet planted firmly on the floor for maximum power transfer."
     },
@@ -128,7 +129,8 @@ const APP_DATA = {
       sets: 3,
       reps: "12",
       rest: 45,
-      image: "exercise_1519883483.jpg",
+      image: "ex-2.jpg",
+      video: "videos/ex-2.mp4",
       instructions: "Stand tall with chest proud. Curl barbell upwards towards shoulders without swaying your lower back. Contract biceps forcefully at the top and lower under full control.",
       tips: "Pin your elbows to your ribcage to prevent deltoid takeover."
     },
@@ -141,7 +143,8 @@ const APP_DATA = {
       sets: 4,
       reps: "15-20",
       rest: 45,
-      image: "exercise_1519883704.jpg",
+      image: "ex-3.jpg",
+      video: "videos/ex-3.mp4",
       instructions: "Stand with feet shoulder-width apart. Lower your hips back and down until thighs are parallel to the ground or deeper. Drive up powerfully through midfoot and heels.",
       tips: "Keep torso upright and gaze forward, breathing deeply as you sink down."
     },
@@ -154,7 +157,8 @@ const APP_DATA = {
       sets: 4,
       reps: "10-12",
       rest: 60,
-      image: "exercise_1519883956.jpg",
+      image: "ex-4.jpg",
+      video: "videos/ex-4.mp4",
       instructions: "Sit with slight knee bend. Pull handle towards your lower abdomen while driving elbows back and squeezing shoulder blades tightly together.",
       tips: "Avoid excessive backward swinging. Let your back muscles do the work."
     },
@@ -167,7 +171,8 @@ const APP_DATA = {
       sets: 3,
       reps: "15",
       rest: 45,
-      image: "exercise_1519884158.jpg",
+      image: "ex-5.jpg",
+      video: "videos/ex-5.mp4",
       instructions: "Hold dumbbells at your sides. Raise weights out to shoulder level with a slight bend in your elbows, leading with the lateral deltoid.",
       tips: "Pour the pitcher slightly at the apex for optimal side delt activation."
     },
@@ -180,7 +185,8 @@ const APP_DATA = {
       sets: 3,
       reps: "45-60s",
       rest: 30,
-      image: "exercise_1519884329.jpg",
+      image: "ex-6.jpg",
+      video: "videos/ex-6.mp4",
       instructions: "Assume forearm plank position. Form a straight line from heels to head. Tuck pelvis, brace abdominal wall, and breathe in rhythmic 4-second cycles.",
       tips: "Do not let your hips sag or hike up. Think of turning your core into granite."
     },
@@ -193,7 +199,8 @@ const APP_DATA = {
       sets: 3,
       reps: "12-15",
       rest: 45,
-      image: "exercise_1519884492.jpg",
+      image: "ex-7.jpg",
+      video: "videos/ex-7.mp4",
       instructions: "Grip rope attachment at chest level. Extend forearms downward, flaring the rope outwards at the bottom of the movement for complete tricep contraction.",
       tips: "Maintain locked elbows at your sides throughout the repetition."
     },
@@ -206,9 +213,66 @@ const APP_DATA = {
       sets: 4,
       reps: "6-8",
       rest: 90,
-      image: "exercise_1519884641.jpg",
+      image: "ex-8.jpg",
+      video: "videos/ex-8.mp4",
       instructions: "Barbell over midfoot. Grip bar just outside legs. Engage lats, take the slack out of the bar, drive the earth away with your legs, and lock out hips proudly.",
       tips: "Treat the movement as a leg press into the floor while maintaining a rigid spine."
+    },
+    {
+      id: 9,
+      title: "Ikigai Breath & Overhead Sun Reach",
+      bodypart: "Shoulders",
+      equipment: "Bodyweight",
+      level: "Beginner",
+      sets: 3,
+      reps: "10 Breaths",
+      rest: 30,
+      image: "hero-1.jpg",
+      video: "videos/ex-9.mp4",
+      instructions: "Stand tall with relaxed shoulders. Inhale deeply as you sweep both arms wide and overhead to full extension, opening the chest and upper back, then exhale slowly lowering arms.",
+      tips: "Match every inch of arm movement to a smooth 4-second nasal inhale and exhale."
+    },
+    {
+      id: 10,
+      title: "Samurai High-Energy Jumping Jacks",
+      bodypart: "Full Body",
+      equipment: "Bodyweight",
+      level: "Beginner",
+      sets: 4,
+      reps: "30 Sec",
+      rest: 30,
+      image: "hero-3.jpg",
+      video: "videos/ex-10.mp4",
+      instructions: "Spring rhythmically off the balls of your feet, snapping feet wide while sweeping arms overhead in a full arc, then rebound smoothly back to a tall athletic stance.",
+      tips: "Land softly on the balls of your feet with engaged calves and braced core."
+    },
+    {
+      id: 11,
+      title: "Samurai Seated Oblique Twist",
+      bodypart: "Abs & Core",
+      equipment: "Bodyweight",
+      level: "Beginner",
+      sets: 3,
+      reps: "20 Twists",
+      rest: 40,
+      image: "hero-4.jpg",
+      video: "videos/ex-11.mp4",
+      instructions: "Balance in a tall V-sit on your mat with knees bent and chest proud. Rotate torso rhythmically from side to side through the obliques while keeping hips anchored.",
+      tips: "Lead each rotation with your ribcage and eyes rather than rushing just the hands."
+    },
+    {
+      id: 12,
+      title: "Zen Hamstring & Spine Mobility Fold",
+      bodypart: "Legs & Glutes",
+      equipment: "Bodyweight",
+      level: "Beginner",
+      sets: 3,
+      reps: "8 Slow Reps",
+      rest: 30,
+      image: "hero-6.jpg",
+      video: "videos/ex-12.mp4",
+      instructions: "Stand hip-width apart with soft knees. Hinge smoothly at the hips as you glide hands down toward your shins on a slow exhale, lengthening hamstrings and lumbar spine.",
+      tips: "Keep tension gentle and rhythmic; never force or bounce at the bottom stretch."
     }
   ],
 
@@ -253,7 +317,7 @@ const APP_DATA = {
       calories: "320 kcal",
       time: "5 Min",
       servings: 1,
-      image: "recipe_1518024640.jpg",
+      image: "recipe-1.jpg",
       ingredients: ["1 cup almond milk", "1 scoop vanilla protein", "1 cup organic spinach", "1/2 banana", "1 tbsp chia seeds", "1 tsp matcha powder"],
       instructions: "Blend all ingredients at high speed until silky smooth. Consume 30 minutes before or after your workout for sustained vitality."
     },
@@ -264,7 +328,7 @@ const APP_DATA = {
       calories: "480 kcal",
       time: "20 Min",
       servings: 2,
-      image: "recipe_1518028133.jpg",
+      image: "recipe-2.jpg",
       ingredients: ["2 salmon fillets (6oz each)", "2 cups steamed bok choy", "1 tbsp sesame oil", "1 tbsp tamari soy sauce", "1 tsp fresh grated ginger"],
       instructions: "Pan-sear salmon in sesame oil for 4 minutes per side until skin is crisp. Drizzle ginger tamari dressing over steamed bok choy and salmon."
     },
@@ -275,7 +339,7 @@ const APP_DATA = {
       calories: "410 kcal",
       time: "15 Min",
       servings: 1,
-      image: "recipe_1519697004.jpg",
+      image: "recipe-3.jpg",
       ingredients: ["1 cup cooked quinoa", "1/2 cup edamame", "1/2 sliced avocado", "1/2 cup roasted chickpeas", "2 tbsp tahini dressing"],
       instructions: "Layer fluffy quinoa at the base. Top with colorful rows of avocado, edamame, and chickpeas. Drizzle tahini lemon dressing across the top."
     },
@@ -286,7 +350,7 @@ const APP_DATA = {
       calories: "360 kcal",
       time: "10 Min",
       servings: 1,
-      image: "recipe_1519697891.jpg",
+      image: "recipe-4.jpg",
       ingredients: ["1/2 cup rolled oats", "1 cup water or oat milk", "1/2 cup fresh blueberries & raspberries", "1 tbsp crushed walnuts", "1 scoop whey or plant protein"],
       instructions: "Simmer oats in milk for 5 minutes. Stir in protein powder off heat, then top with berries, walnuts, and a drizzle of raw honey."
     }

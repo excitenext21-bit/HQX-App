@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Happiness Samurai — Mobile App Simulator</title>
   <link rel="shortcut icon" href="assets/logo.jpg">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="app.css">
 </head>
+
 <body>
 
   <div class="studio-background"></div>
@@ -24,7 +28,8 @@
 
     <div class="studio-controls">
       <!-- Device Switcher -->
-      <button class="control-btn active" data-device="iphone" onclick="setSimulatorDevice('iphone')">📱 iPhone 15 Pro</button>
+      <button class="control-btn active" data-device="iphone" onclick="setSimulatorDevice('iphone')">📱 iPhone 15
+        Pro</button>
       <button class="control-btn" data-device="pixel" onclick="setSimulatorDevice('pixel')">📱 Pixel 8</button>
       <button class="control-btn" data-device="tablet" onclick="setSimulatorDevice('tablet')">📟 Tablet</button>
 
@@ -38,7 +43,11 @@
       <!-- Sound Toggle -->
       <button class="control-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 Sound On</button>
 
+      <!-- Replay Splash -->
+      <button class="control-btn" onclick="replaySplashAndLogin()">✨ Splash &amp; Login</button>
+
       <!-- External Links -->
+      <a href="/admin" class="studio-link" target="_blank">⚙️ Web Admin</a>
       <a href="http://localhost:8000" class="studio-link" target="_blank">🌐 Website (Port 8000)</a>
     </div>
   </header>
@@ -47,7 +56,7 @@
   <main class="simulator-stage">
     <!-- Physical Smartphone Mockup -->
     <div class="phone-device" id="phoneDevice">
-      
+
       <!-- Dynamic Island (iPhone camera + pill) -->
       <div class="dynamic-island" id="dynamicIsland">
         <div class="island-camera"></div>
@@ -66,107 +75,861 @@
 
       <!-- App Screen Viewport -->
       <div class="app-screen">
-        
-        <!-- Mobile Login View -->
-        <div class="login-screen-view" id="loginScreen">
-          <div class="login-brand-header">
-            <img src="assets/logo.jpg" alt="Logo" class="login-app-logo">
-            <h2 class="login-brand-title">Happiness <span>Samurai</span></h2>
-            <p class="login-brand-sub">Awaken Your Inner Power & Ikigai</p>
+        <div class="app-ambient-glow" aria-hidden="true"></div>
+
+        <!-- Splash Screen (3-Advantage Onboarding + Swipe to Begin) -->
+        <div class="splash-screen-view" id="splashScreen">
+          <div class="splash-bg-layers" aria-hidden="true">
+            <img src="images/hero-2.jpg" alt="" class="splash-bg-slide active" data-slide="0">
+            <img src="images/hero-3.jpg" alt="" class="splash-bg-slide" data-slide="1">
+            <img src="images/hero-6.jpg" alt="" class="splash-bg-slide" data-slide="2">
+            <div class="splash-onboard-scrim"></div>
           </div>
 
-          <div class="login-form-box">
-            <form id="mobileLoginForm" onsubmit="handleMobileLogin(event)">
-              <div class="login-input-group">
-                <label class="login-label">Email or Username</label>
-                <div class="login-input-wrap">
-                  <span class="login-input-icon">👤</span>
-                  <input type="text" id="loginUsername" class="login-input" placeholder="samurai@happiness.com" required value="samurai@happiness.com">
-                </div>
-              </div>
+          <div class="splash-onboard-top">
+            <button type="button" class="splash-nav-back" id="splashPrevBtn" onclick="prevSplashSlide()"
+              aria-label="Previous slide" style="visibility:hidden;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <button type="button" class="splash-skip-btn" onclick="openAuthFromSplash('signin')">Skip</button>
+          </div>
 
-              <div class="login-input-group">
-                <label class="login-label">Password</label>
-                <div class="login-input-wrap">
-                  <span class="login-input-icon">🔒</span>
-                  <input type="password" id="loginPassword" class="login-input" placeholder="••••••••" required value="samurai123">
-                  <button type="button" class="login-pw-toggle" onclick="togglePasswordVisibility()">👁️</button>
-                </div>
-              </div>
+          <div class="splash-onboard-bottom">
+            <div class="splash-brand-mini">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 253" fill="none" class="splash-brand-mini-icon"
+                aria-label="HappyU Logo">
+                <rect x="0.0" y="0.0" width="252.0" height="253.0" rx="56.0" ry="56.0" fill="#fde047" />
+                <path
+                  d="M 110.00 184.50 L 96.00 184.50 L 95.00 183.50 L 91.00 183.50 L 90.00 182.50 L 85.00 181.50 L 81.00 179.50 L 79.00 177.50 L 76.00 176.50 L 66.00 167.50 L 65.00 167.50 L 54.50 156.00 L 54.50 155.00 L 48.50 148.00 L 46.50 144.00 L 40.50 136.00 L 36.50 128.00 L 34.50 126.00 L 29.50 115.00 L 30.00 114.50 L 32.00 115.50 L 40.00 122.50 L 41.00 122.50 L 55.00 132.50 L 75.00 142.50 L 81.00 143.50 L 82.00 144.50 L 86.00 144.50 L 87.00 145.50 L 102.00 145.50 L 103.00 144.50 L 109.00 144.50 L 110.00 143.50 L 113.00 143.50 L 114.00 142.50 L 121.00 141.50 L 127.00 138.50 L 132.00 137.50 L 137.00 134.50 L 139.00 134.50 L 149.00 129.50 L 151.00 127.50 L 158.00 124.50 L 160.00 122.50 L 163.00 121.50 L 165.00 119.50 L 166.00 119.50 L 180.00 109.50 L 181.00 109.50 L 184.00 106.50 L 185.00 106.50 L 188.00 103.50 L 189.00 103.50 L 192.00 100.50 L 193.00 100.50 L 197.00 96.50 L 198.00 96.50 L 207.50 88.00 L 203.00 83.50 L 202.00 83.50 L 198.50 80.00 L 199.00 79.50 L 206.00 79.50 L 207.00 80.50 L 210.00 80.50 L 211.00 79.50 L 218.00 79.50 L 219.00 78.50 L 222.00 78.50 L 223.00 77.50 L 226.00 77.50 L 227.00 76.50 L 230.50 77.00 L 230.50 78.00 L 222.50 89.00 L 222.50 90.00 L 219.50 93.00 L 219.50 94.00 L 216.50 97.00 L 216.50 98.00 L 210.50 105.00 L 210.50 106.00 L 206.50 110.00 L 206.50 111.00 L 201.50 116.00 L 201.50 117.00 L 196.50 122.00 L 196.50 123.00 L 188.50 131.00 L 188.50 132.00 L 171.00 149.50 L 170.00 149.50 L 157.00 161.50 L 156.00 161.50 L 153.00 164.50 L 152.00 164.50 L 141.00 172.50 L 127.00 179.50 L 125.00 179.50 L 122.00 181.50 L 116.00 182.50 L 115.00 183.50 L 111.00 183.50 L 110.00 184.50 Z"
+                  fill="#0A0A0A" />
+              </svg>
+              <span class="splash-brand-mini-word">Happy<span>U</span></span>
+            </div>
+            <h1 class="splash-onboard-title" id="splashHeadline">Your Ikigai<br>Journey Starts<br>Here.</h1>
+            <p class="splash-onboard-copy" id="splashSubcopy">Workout smarter, build mindful habits, and track your
+              wellness in one powerful app.</p>
 
-              <div class="login-options-row">
-                <label class="login-remember">
-                  <input type="checkbox" id="rememberMe" checked>
-                  <span>Remember me</span>
-                </label>
-                <a href="javascript:void(0)" class="login-forgot-link" onclick="handleForgotPassword()">Forgot?</a>
-              </div>
-
-              <button type="submit" class="btn-login-submit" id="loginSubmitBtn">
-                <span>Sign In as Samurai</span>
-                <span>➔</span>
-              </button>
-            </form>
-
-            <div class="login-divider">
-              <span>Or Quick Access</span>
+            <div class="splash-dots" id="splashDots" aria-label="Onboarding progress">
+              <span class="splash-dot active" onclick="renderSplashSlide(0)"></span>
+              <span class="splash-dot" onclick="renderSplashSlide(1)"></span>
+              <span class="splash-dot" onclick="renderSplashSlide(2)"></span>
             </div>
 
-            <button type="button" class="btn-faceid-login" onclick="handleBiometricLogin()">
-              <span>⚡ Face ID / Biometric Login</span>
-            </button>
-          </div>
+            <div class="splash-action-slot">
+              <button type="button" class="splash-btn-get-started" id="splashNextBtn" onclick="nextSplashSlide()">
+                <span>Next</span>
+              </button>
 
-          <div class="login-footer-links">
-            <button type="button" class="login-guest-btn" onclick="continueAsGuest()">Continue as Guest Samurai</button>
+              <div class="swipe-begin-track" id="swipeToBeginTrack" style="display:none;" role="button"
+                aria-label="Swipe to Begin">
+                <div class="swipe-begin-knob" id="swipeToBeginKnob">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
+                  </svg>
+                </div>
+                <span class="swipe-begin-label">Swipe to Begin</span>
+                <span class="swipe-begin-arrows" aria-hidden="true">
+                  <span>›</span><span>›</span><span>›</span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- App Top Header -->
-        <div class="app-header">
-          <div class="user-profile-badge">
-            <img src="assets/author.jpg" alt="Manny" class="user-avatar" id="headerAvatar" onerror="this.src='assets/manny.jpg'">
-            <div class="user-greeting">
-              <span class="greeting-sub">Konnichiwa, Samurai 🥋</span>
-              <span class="greeting-name" id="headerUserName">Manny Anchan</span>
+        <!-- Mobile Login / Auth View -->
+        <div class="login-screen-view" id="loginScreen">
+          <div class="login-ambient-blob" aria-hidden="true"></div>
+
+          <div class="login-top-minimal">
+            <button type="button" class="login-top-icon-btn" onclick="replaySplashAndLogin()" title="Back to Onboarding"
+              aria-label="Back">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="login-main-stack">
+            <div class="login-brand-header">
+              <h2 class="login-hero-title" id="authPageTitle">Login</h2>
+              <p class="login-hero-sub" id="authSubtitle">Don't have an account? <button type="button"
+                  class="login-inline-link" onclick="switchAuthMode('signup')">Sign up</button></p>
+            </div>
+
+            <!-- Sliding Auth Forms Viewport -->
+            <div class="auth-forms-viewport" id="authFormsViewport">
+              <!-- Sign In Form -->
+              <div class="login-form-box is-active" id="authSignInBox">
+                <form id="mobileLoginForm" onsubmit="handleMobileLogin(event)">
+                  <div class="login-input-group">
+                    <div class="login-input-wrap">
+                      <span class="login-input-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="20" height="16" x="2" y="4" rx="2" />
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                      </span>
+                      <input type="text" id="loginUsername" class="login-input" placeholder="Email or username" required
+                        value="samurai@happiness.com" aria-label="Email or Username">
+                    </div>
+                  </div>
+
+                  <div class="login-input-group">
+                    <div class="login-input-wrap">
+                      <span class="login-input-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      </span>
+                      <input type="password" id="loginPassword" class="login-input" placeholder="Password" required
+                        value="samurai123" aria-label="Password">
+                      <button type="button" class="login-pw-toggle" onclick="togglePasswordVisibility('loginPassword')"
+                        aria-label="Toggle password visibility">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="login-options-row">
+                    <a href="javascript:void(0)" class="login-forgot-link" onclick="switchAuthMode('forgot')">Forgot
+                      Password?</a>
+                    <label class="login-remember">
+                      <input type="checkbox" id="rememberMe" checked>
+                      <span>Remember</span>
+                    </label>
+                  </div>
+
+                  <div class="login-action-row">
+                    <button type="submit" class="btn-login-submit" id="loginSubmitBtn">
+                      <span>Login</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Sign Up Form -->
+              <div class="login-form-box slide-right" id="authSignUpBox">
+                <form id="mobileSignUpForm" onsubmit="handleMobileSignUp(event)">
+                  <div class="login-input-group">
+                    <div class="login-input-wrap">
+                      <span class="login-input-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                      </span>
+                      <input type="text" id="signupName" class="login-input" placeholder="Full name" required
+                        aria-label="Full Name">
+                    </div>
+                  </div>
+
+                  <div class="login-input-group">
+                    <div class="login-input-wrap">
+                      <span class="login-input-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="20" height="16" x="2" y="4" rx="2" />
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                      </span>
+                      <input type="email" id="signupEmail" class="login-input" placeholder="Email address" required
+                        aria-label="Email Address">
+                    </div>
+                  </div>
+
+                  <div class="login-input-group">
+                    <div class="login-input-wrap">
+                      <span class="login-input-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <circle cx="12" cy="12" r="6" />
+                          <circle cx="12" cy="12" r="2" />
+                        </svg>
+                      </span>
+                      <select id="signupGoal" class="login-input" aria-label="Primary Goal">
+                        <option value="Build Muscle">Build Muscle</option>
+                        <option value="Lose Weight">Lose Weight</option>
+                        <option value="Stay Fit & Agile">Stay Fit &amp; Agile</option>
+                        <option value="Samurai Mind & Body">Samurai Mind &amp; Body</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="login-input-group">
+                    <div class="login-input-wrap">
+                      <span class="login-input-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      </span>
+                      <input type="password" id="signupPassword" class="login-input" placeholder="Create password"
+                        required minlength="4" aria-label="Password">
+                      <button type="button" class="login-pw-toggle" onclick="togglePasswordVisibility('signupPassword')"
+                        aria-label="Toggle password visibility">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="login-action-row">
+                    <button type="submit" class="btn-login-submit">
+                      <span>Sign up</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Forgot Password Form -->
+              <div class="login-form-box slide-right" id="authForgotBox">
+                <form id="mobileForgotForm" onsubmit="handleForgotSubmit(event)">
+                  <div class="login-input-group">
+                    <div class="login-input-wrap">
+                      <span class="login-input-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="20" height="16" x="2" y="4" rx="2" />
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                      </span>
+                      <input type="email" id="forgotEmail" class="login-input" placeholder="Registered email" required
+                        aria-label="Registered Email">
+                    </div>
+                  </div>
+                  <div class="login-input-group">
+                    <div class="login-input-wrap">
+                      <span class="login-input-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      </span>
+                      <input type="password" id="forgotNewPassword" class="login-input"
+                        placeholder="New password (min 4 chars)" required minlength="4" aria-label="New Password">
+                    </div>
+                  </div>
+                  <div class="login-action-row" style="justify-content: space-between; align-items: center;">
+                    <button type="button" class="login-back-link" onclick="switchAuthMode('signin')">← Back</button>
+                    <button type="submit" class="btn-login-submit">
+                      <span>Reset</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <div class="streak-pill">
-              🔥 7 Days
+
+          <!-- Bottom Minimal Icon Row -->
+          <div class="login-bottom-icons">
+            <button type="button" class="login-icon-circle" onclick="handleSocialLogin('Google')"
+              title="Continue with Google" aria-label="Continue with Google">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335"
+                  d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-2H12z" />
+              </svg>
+            </button>
+            <button type="button" class="login-icon-circle" onclick="handleSocialLogin('Apple')"
+              title="Continue with Apple" aria-label="Continue with Apple">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M16.36 12.76c-.03-2.66 2.17-3.95 2.27-4.01-1.24-1.81-3.17-2.06-3.85-2.09-1.63-.17-3.19.96-4.02.96-.83 0-2.12-.94-3.49-.91-1.79.03-3.44 1.04-4.36 2.65-1.87 3.24-.48 8.03 1.34 10.66.89 1.29 1.95 2.74 3.34 2.69 1.34-.05 1.85-.87 3.47-.87 1.62 0 2.08.87 3.49.84 1.44-.03 2.35-1.31 3.23-2.6 1.02-1.49 1.44-2.94 1.47-3.02-.03-.01-2.86-1.1-2.89-4.29zM13.71 4.91c.74-.9 1.24-2.14 1.1-3.39-1.07.04-2.36.71-3.12 1.6-.68.78-1.28 2.05-1.12 3.26 1.19.09 2.4-.6 3.14-1.47z" />
+              </svg>
+            </button>
+            <button type="button" class="login-icon-circle" onclick="handleBiometricLogin()" title="Face ID"
+              aria-label="Face ID">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                <path d="M9 9h.01" />
+                <path d="M15 9h.01" />
+              </svg>
+            </button>
+            <button type="button" class="login-icon-circle" onclick="continueAsGuest()" title="Continue as Guest"
+              aria-label="Continue as Guest">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Google / Apple Account Sheet -->
+          <div class="social-modal-backdrop" id="socialAuthModal"
+            onclick="if(event.target===this) closeSocialAuthModal()">
+            <div class="social-modal-card">
+              <div class="social-modal-head">
+                <span class="social-modal-title" id="socialModalTitle">Continue with Google</span>
+                <button type="button" class="social-modal-close" onclick="closeSocialAuthModal()"
+                  aria-label="Close">✕</button>
+              </div>
+              <div id="socialSavedAccounts" class="social-saved-list"></div>
+              <form id="socialAuthForm" onsubmit="submitSocialAuth(event)">
+                <div class="login-input-group">
+                  <div class="login-input-wrap">
+                    <span class="login-input-badge" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    </span>
+                    <input type="text" id="socialAuthName" class="login-input" placeholder="Your name" required
+                      aria-label="Name">
+                  </div>
+                </div>
+                <div class="login-input-group">
+                  <div class="login-input-wrap">
+                    <span class="login-input-badge" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="16" x="2" y="4" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </span>
+                    <input type="email" id="socialAuthEmail" class="login-input" placeholder="Email address" required
+                      aria-label="Email">
+                  </div>
+                </div>
+                <button type="submit" class="btn-login-submit" id="socialAuthSubmitBtn">
+                  <span>Continue</span>
+                </button>
+              </form>
             </div>
-            <button class="btn-logout" onclick="handleLogout()" title="Log Out">⏻ Exit</button>
+          </div>
+        </div>
+
+        <!-- App Top Header (Floating Editorial Style) -->
+        <div class="app-header collapsed" id="appHeader">
+          <div class="header-main-row">
+            <div class="user-profile-badge" onclick="openProfileModal(false)" title="View &amp; Edit Profile"
+              role="button" tabindex="0">
+              <div class="user-avatar-wrap is-blank" id="headerAvatarWrap">
+                <img src="" alt="Profile" class="user-avatar" id="headerAvatar" style="display:none;">
+                <svg class="user-avatar-placeholder" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M5 20a7 7 0 0 1 14 0" />
+                </svg>
+              </div>
+              <div class="user-greeting">
+                <span class="greeting-name" id="headerUserName">Manny Anchan</span>
+              </div>
+            </div>
+
+            <div class="header-right-actions">
+              <button type="button" class="header-square-btn" id="headerBellBtn" onclick="openNotificationCenter()"
+                title="Notification Center" aria-label="Open Notification Center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+                <span class="header-bell-dot" id="headerBellDot" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification Center Drawer -->
+        <div class="notif-center-backdrop" id="notifCenterModal"
+          onclick="if(event.target===this) closeNotificationCenter()">
+          <div class="notif-center-sheet">
+            <div class="notif-center-head">
+              <div class="notif-center-title-wrap">
+                <span class="notif-center-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                </span>
+                <div>
+                  <h3 class="notif-center-title">Samurai Alerts</h3>
+                  <span class="notif-center-sub" id="notifCenterUnreadLabel">Checking alerts...</span>
+                </div>
+              </div>
+              <div class="notif-center-head-actions">
+                <button type="button" class="notif-icon-action" onclick="markAllNotificationsRead()"
+                  title="Mark all as read" aria-label="Mark all notifications read">✓ Read</button>
+                <button type="button" class="header-square-btn" onclick="openNotificationSettingsFromCenter()"
+                  title="Reminder Settings" aria-label="Reminder Settings">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                      d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                  </svg>
+                </button>
+                <button type="button" class="social-modal-close" onclick="closeNotificationCenter()"
+                  aria-label="Close Notification Center">✕</button>
+              </div>
+            </div>
+
+            <div class="notif-filter-chips" id="notifFilterChips">
+              <button type="button" class="notif-filter-chip active" data-filter="all"
+                onclick="setNotifCenterFilter('all')">All</button>
+              <button type="button" class="notif-filter-chip" data-filter="workout"
+                onclick="setNotifCenterFilter('workout')">Workouts</button>
+              <button type="button" class="notif-filter-chip" data-filter="milestone"
+                onclick="setNotifCenterFilter('milestone')">Badges</button>
+              <button type="button" class="notif-filter-chip" data-filter="studio"
+                onclick="setNotifCenterFilter('studio')">New Content</button>
+            </div>
+
+            <div class="notif-center-list" id="notifCenterList"></div>
+
+            <button type="button" class="notif-center-footer" onclick="openNotificationSettingsFromCenter()">
+              <span id="notifCenterScheduleText">Daily reminder: 7:00 AM</span>
+              <span class="notif-footer-edit">Change Time →</span>
+            </button>
           </div>
         </div>
 
         <!-- In-App Notification Toast -->
         <div class="app-toast" id="appToast">Notification</div>
 
+        <!-- Guest Access Gate Modal -->
+        <div class="social-modal-backdrop" id="guestGateModal" onclick="if(event.target===this) closeGuestGateModal()">
+          <div class="social-modal-card guest-gate-card">
+            <div class="social-modal-head">
+              <span class="social-modal-title">Sign Up Required</span>
+              <button type="button" class="social-modal-close" onclick="closeGuestGateModal()"
+                aria-label="Close">✕</button>
+            </div>
+            <p class="guest-gate-msg">You are browsing as a Guest. Sign up for a free Samurai account to access
+              Workouts, Exercises, Nutrition, Journal, and the complete app.</p>
+            <div class="guest-gate-actions">
+              <button type="button" class="btn-login-submit" onclick="goToSignUpFromGuest()">
+                <span>Sign Up to Access Complete App</span>
+              </button>
+              <button type="button" class="guest-gate-cancel" onclick="closeGuestGateModal()">Stay on Home</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big Copied Overlay -->
+        <div class="copied-overlay-text" id="copiedOverlayText" aria-live="polite">Copied</div>
+
+        <!-- User Profile & Completion Modal -->
+        <div class="profile-modal-backdrop" id="profileModal">
+          <div class="profile-modal-card">
+            <div class="profile-top-actions">
+              <button type="button" class="profile-close-btn" onclick="closeProfileModal()" aria-label="Close profile">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Centered Hero -->
+            <div class="profile-hero-center">
+              <div class="profile-avatar-upload-wrap is-blank" id="profileAvatarWrap"
+                onclick="triggerProfilePhotoUpload()" role="button" tabindex="0" title="Upload Profile Photo"
+                aria-label="Upload Profile Photo">
+                <img src="" alt="Profile" class="profile-modal-avatar" id="profileModalAvatar" style="display:none;">
+                <svg class="profile-avatar-placeholder" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M5 20a7 7 0 0 1 14 0" />
+                </svg>
+                <span class="profile-avatar-cam-badge" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                    <circle cx="12" cy="13" r="3" />
+                  </svg>
+                </span>
+              </div>
+              <input type="file" id="profAvatarInput" accept="image/*" style="display:none;"
+                onchange="handleProfilePhotoUpload(event)">
+              <div class="profile-photo-actions">
+                <button type="button" class="profile-photo-btn" id="profilePhotoActionBtn"
+                  onclick="triggerProfilePhotoUpload()">Upload Photo</button>
+                <button type="button" class="profile-photo-remove-btn" id="profilePhotoRemoveBtn"
+                  onclick="removeProfilePhoto()" style="display:none;">Remove</button>
+              </div>
+              <span class="profile-provider-chip" id="profileProviderChip">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.3"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                </svg>
+                <span>Samurai Member</span>
+              </span>
+              <h3 class="profile-modal-title" id="profileModalTitle">Manny Anchan</h3>
+            </div>
+
+            <!-- 2-Column Stat Cards -->
+            <div class="profile-stat-grid">
+              <div class="profile-stat-card">
+                <div class="profile-stat-top">
+                  <span class="profile-stat-bar bar-teal"></span>
+                  <strong id="profileStreakVal">7 Days</strong>
+                </div>
+                <span class="profile-stat-sub">Active Streak</span>
+              </div>
+              <div class="profile-stat-card" onclick="togglePersonalInfoSection(true)" style="cursor:pointer;">
+                <div class="profile-stat-top">
+                  <span class="profile-stat-bar bar-amber"></span>
+                  <strong id="profileProgressPct">0%</strong>
+                </div>
+                <span class="profile-stat-sub">Profile Completion</span>
+                <div class="profile-progress-track" style="margin-top: 8px;">
+                  <div class="profile-progress-fill" id="profileProgressFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="profile-prompt-text" id="profilePromptBanner" style="display:none;">
+              Please complete your profile details (Name, Phone, Gender, DOB, Profession).
+            </p>
+
+            <!-- General Settings List -->
+            <div class="profile-section-label">General</div>
+            <div class="profile-menu-list">
+              <button type="button" class="profile-menu-row" onclick="togglePersonalInfoSection()">
+                <span class="profile-menu-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path d="M5.5 19.5c1.5-3.2 4-4.5 6.5-4.5s5 1.3 6.5 4.5" />
+                  </svg>
+                  <span>Personal Information</span>
+                </span>
+                <svg class="profile-menu-chevron" id="personalInfoChevron" width="15" height="15" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+
+              <!-- Expandable Personal Info Form -->
+              <div class="profile-personal-drawer" id="profilePersonalDrawer">
+                <form id="profileForm" onsubmit="saveUserProfile(event)">
+                  <div class="profile-field-grid">
+                    <div class="profile-field">
+                      <label for="profName">Full Name</label>
+                      <input type="text" id="profName" placeholder="Enter your full name"
+                        oninput="updateProfileProgressLive()">
+                    </div>
+                    <div class="profile-field">
+                      <label for="profEmail">Email Address</label>
+                      <input type="email" id="profEmail" placeholder="name@example.com" required
+                        oninput="updateProfileProgressLive()">
+                    </div>
+                    <div class="profile-field-row">
+                      <div class="profile-field">
+                        <label for="profPhone">Phone Number</label>
+                        <input type="tel" id="profPhone" placeholder="+1 555 010 9988"
+                          oninput="updateProfileProgressLive()">
+                      </div>
+                      <div class="profile-field">
+                        <label for="profProfession">Profession</label>
+                        <input type="text" id="profProfession" placeholder="e.g. Designer, Coach"
+                          oninput="updateProfileProgressLive()">
+                      </div>
+                    </div>
+                    <div class="profile-field-row">
+                      <div class="profile-field">
+                        <label for="profGender">Gender</label>
+                        <select id="profGender" onchange="updateProfileProgressLive()">
+                          <option value="">Select</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Non-binary">Non-binary</option>
+                          <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                      </div>
+                      <div class="profile-field">
+                        <label for="profDob">Date of Birth</label>
+                        <input type="date" id="profDob" onchange="updateProfileProgressLive()">
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn-login-submit" style="margin-top: 12px; padding: 11px 16px;">
+                    <span>Save Profile</span>
+                  </button>
+                  <button type="button" class="login-back-link" id="profileSkipBtn" onclick="closeProfileModal()"
+                    style="display:none; margin-top: 8px;">
+                    Complete later
+                  </button>
+                </form>
+              </div>
+
+              <button type="button" class="profile-menu-row" onclick="toggleNotifSection()">
+                <span class="profile-menu-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                  <span>Notification</span>
+                </span>
+                <span class="profile-menu-right">
+                  <span id="profileNotifStatus">Enabled</span>
+                  <svg class="profile-menu-chevron" id="notifChevron" width="15" height="15" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </span>
+              </button>
+
+              <!-- Notification Preferences Drawer -->
+              <div class="profile-personal-drawer" id="profileNotifDrawer">
+                <div class="notif-pref-list">
+                  <label class="notif-pref-row notif-master-row">
+                    <span>Enable Notifications</span>
+                    <input type="checkbox" class="notif-switch" id="notifMasterToggle" checked
+                      onchange="saveNotifPrefs()">
+                  </label>
+                  <div class="notif-types-group" id="notifTypesGroup">
+                    <label class="notif-pref-row">
+                      <span>Daily Workout Reminders</span>
+                      <input type="checkbox" class="notif-switch" id="notifTypeWorkout" checked
+                        onchange="saveNotifPrefs()">
+                    </label>
+                    <div class="notif-reminder-box" id="notifReminderBox">
+                      <div class="notif-reminder-row">
+                        <label for="notifReminderTime" class="notif-reminder-lbl">Remind me daily at <strong id="notifReminderFormatted">7:00 AM</strong></label>
+                        <input type="time" id="notifReminderTime" class="notif-time-input" value="07:00"
+                          onchange="saveNotifPrefs()">
+                      </div>
+                      <div class="notif-time-presets">
+                        <button type="button" class="notif-preset-chip" data-time="06:30" onclick="setReminderPreset('06:30')">6:30 AM</button>
+                        <button type="button" class="notif-preset-chip" data-time="07:00" onclick="setReminderPreset('07:00')">7:00 AM</button>
+                        <button type="button" class="notif-preset-chip" data-time="12:30" onclick="setReminderPreset('12:30')">12:30 PM</button>
+                        <button type="button" class="notif-preset-chip" data-time="18:30" onclick="setReminderPreset('18:30')">6:30 PM</button>
+                      </div>
+                    </div>
+                    <label class="notif-pref-row">
+                      <span>Streak &amp; Milestone Alerts</span>
+                      <input type="checkbox" class="notif-switch" id="notifTypeStreak" checked
+                        onchange="saveNotifPrefs()">
+                    </label>
+                    <label class="notif-pref-row">
+                      <span>New Studio Workouts &amp; Posts</span>
+                      <input type="checkbox" class="notif-switch" id="notifTypeUpdates" checked
+                        onchange="saveNotifPrefs()">
+                    </label>
+                    <label class="notif-pref-row">
+                      <span>Ikigai Quote &amp; Mindfulness</span>
+                      <input type="checkbox" class="notif-switch" id="notifTypeQuote" checked
+                        onchange="saveNotifPrefs()">
+                    </label>
+                    <label class="notif-pref-row">
+                      <span>Nutrition &amp; Recovery Tips</span>
+                      <input type="checkbox" class="notif-switch" id="notifTypeNutrition" onchange="saveNotifPrefs()">
+                    </label>
+                    <div class="notif-push-row">
+                      <span class="notif-push-meta" id="notifPushStatusText">Device Alerts: In-App Active</span>
+                      <button type="button" class="notif-push-btn" id="notifPushBtn" onclick="requestBrowserNotifPermission()">Enable Browser Alerts</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="profile-menu-row" onclick="togglePrimaryGoalSection()">
+                <span class="profile-menu-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="4.5" />
+                    <circle cx="12" cy="12" r="1" />
+                  </svg>
+                  <span>Primary Goal</span>
+                </span>
+                <span class="profile-menu-right">
+                  <span id="profileGoalPreview">Samurai Mind &amp; Body</span>
+                  <svg class="profile-menu-chevron" id="primaryGoalChevron" width="15" height="15" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </span>
+              </button>
+
+              <!-- Standalone Primary Goal Dropdown -->
+              <div class="profile-personal-drawer" id="profileGoalDrawer">
+                <div class="profile-field">
+                  <label for="profGoal">Select Your Primary Goal</label>
+                  <select id="profGoal" onchange="savePrimaryGoalOnly()">
+                    <option value="Samurai Mind & Body">Samurai Mind &amp; Body</option>
+                    <option value="Build Muscle">Build Muscle</option>
+                    <option value="Lose Weight">Lose Weight</option>
+                    <option value="Stay Fit & Agile">Stay Fit &amp; Agile</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Activity & Reporting Tab -->
+              <button type="button" class="profile-menu-row" onclick="toggleReportingSection()">
+                <span class="profile-menu-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18" />
+                    <path d="M18 17V9" />
+                    <path d="M13 17V5" />
+                    <path d="M8 17v-3" />
+                  </svg>
+                  <span>Activity &amp; Reporting</span>
+                </span>
+                <svg class="profile-menu-chevron" id="reportingChevron" width="15" height="15" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+
+              <div class="profile-personal-drawer" id="profileReportingDrawer">
+                <div class="report-period-tabs" id="reportPeriodTabs">
+                  <button type="button" class="report-tab active" data-period="daily"
+                    onclick="setProfileReportPeriod('daily')">Daily</button>
+                  <button type="button" class="report-tab" data-period="weekly"
+                    onclick="setProfileReportPeriod('weekly')">Weekly</button>
+                  <button type="button" class="report-tab" data-period="monthly"
+                    onclick="setProfileReportPeriod('monthly')">Monthly</button>
+                  <button type="button" class="report-tab" data-period="quarterly"
+                    onclick="setProfileReportPeriod('quarterly')">Quarterly</button>
+                  <button type="button" class="report-tab" data-period="calendar"
+                    onclick="setProfileReportPeriod('calendar')">Calendar</button>
+                </div>
+
+                <div class="report-calendar-bar" id="reportCalendarBar" style="display:none;">
+                  <div class="report-cal-field">
+                    <label for="reportCalendarFrom">From</label>
+                    <input type="date" id="reportCalendarFrom" onchange="renderProfileReport()">
+                  </div>
+                  <div class="report-cal-field">
+                    <label for="reportCalendarTo">To</label>
+                    <input type="date" id="reportCalendarTo" onchange="renderProfileReport()">
+                  </div>
+                </div>
+
+                <div class="report-range-label" id="reportRangeLabel">Today</div>
+
+                <div class="report-kpi-grid">
+                  <div class="report-kpi-item">
+                    <strong id="repWorkouts">0</strong>
+                    <span>Workouts</span>
+                  </div>
+                  <div class="report-kpi-item">
+                    <strong id="repMinutes">0m</strong>
+                    <span>Active Time</span>
+                  </div>
+                  <div class="report-kpi-item">
+                    <strong id="repCalories">0</strong>
+                    <span>Calories</span>
+                  </div>
+                  <div class="report-kpi-item">
+                    <strong id="repDays">0</strong>
+                    <span>Active Days</span>
+                  </div>
+                </div>
+
+                <div class="report-breakdown-list" id="reportBreakdownList"></div>
+              </div>
+
+              <button type="button" class="profile-menu-row" onclick="closeProfileModal(); handleLogout();">
+                <span class="profile-menu-left">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" x2="9" y1="12" y2="12" />
+                  </svg>
+                  <span>Sign Out</span>
+                </span>
+                <svg class="profile-menu-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- App Scrollable Body Content -->
         <div class="app-body">
-          
+
           <!-- TAB 1: HOME -->
           <div class="tab-page active" id="tab-home">
+            <!-- Editorial Welcome Header -->
+            <div class="home-welcome-hero">
+              <h1 class="home-welcome-title"><span id="homeGreetingPrefix">Good evening</span>, <span
+                  id="homeWelcomeName">Manny</span></h1>
+              <p class="home-welcome-sub" id="homeWelcomeSub">Unwind and refocus tonight with a 20-min Samurai recharge.
+              </p>
+            </div>
+
             <!-- Daily Quote Card -->
             <div id="homeQuote"></div>
 
             <!-- Stats Overview -->
             <div class="stats-row">
               <div class="stat-box">
-                <div class="stat-icon">⏱️</div>
-                <div class="stat-val">28m</div>
-                <div class="stat-lbl">Active Today</div>
+                <div class="stat-val" id="homeStatMinutes">28m</div>
+                <div class="stat-lbl">Active Time</div>
               </div>
               <div class="stat-box">
-                <div class="stat-icon">🔥</div>
-                <div class="stat-val">340</div>
+                <div class="stat-val" id="homeStatCalories">340</div>
                 <div class="stat-lbl">Calories</div>
               </div>
               <div class="stat-box">
-                <div class="stat-icon">⚡</div>
-                <div class="stat-val">100%</div>
-                <div class="stat-lbl">Ikigai Score</div>
+                <div class="stat-val" id="homeStatStreak">0d</div>
+                <div class="stat-lbl">Day Streak</div>
               </div>
+            </div>
+
+            <!-- Samurai Streak Tracker -->
+            <div class="streak-card" id="homeStreakCard">
+              <div class="streak-card-head">
+                <div class="streak-title-wrap">
+                  <span class="streak-flame-badge" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.3"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path
+                        d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <div class="streak-main-line">
+                      <span id="streakCountValue">0 Day Streak</span>
+                      <span class="streak-best-pill" id="streakBestValue">Best 0d</span>
+                    </div>
+                    <div class="streak-sub-line" id="streakWeeklyText">0 / 5 sessions this week</div>
+                  </div>
+                </div>
+                <button type="button" class="streak-checkin-btn" id="streakCheckInBtn"
+                  onclick="checkInDailyStreak()">Check In</button>
+              </div>
+              <div class="streak-week-strip" id="streakWeekStrip"></div>
             </div>
 
             <!-- Featured Workouts -->
@@ -175,20 +938,113 @@
               <a href="javascript:void(0)" onclick="switchTab('workouts')">See All</a>
             </div>
             <div id="featuredWorkoutsList"></div>
+
+            <!-- Key Benefits of Using HappyU -->
+            <div class="section-header" style="margin-top: 22px;">
+              <h2>Key Benefits of Using HappyU</h2>
+              <a href="https://happinesssamurai.com/happyu-app" target="_blank" rel="noopener">Learn More</a>
+            </div>
+            <div class="happyu-benefits-list">
+              <div class="happyu-benefit-card">
+                <span class="happyu-benefit-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                  </svg>
+                </span>
+                <div class="happyu-benefit-text">
+                  <h3>Guided Mindfulness &amp; Habit Streaks</h3>
+                  <p>Build consistent daily routines rooted in emotional health and lasting mental clarity.</p>
+                </div>
+              </div>
+
+              <div class="happyu-benefit-card">
+                <span class="happyu-benefit-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+                    <path d="M9 10h.01" />
+                    <path d="M15 10h.01" />
+                  </svg>
+                </span>
+                <div class="happyu-benefit-text">
+                  <h3>Meditation, Gratitude &amp; Mood Tracking</h3>
+                  <p>Check in with emotional states, practice daily gratitude, and access calming meditations.</p>
+                </div>
+              </div>
+
+              <div class="happyu-benefit-card">
+                <span class="happyu-benefit-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon
+                      points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                </span>
+                <div class="happyu-benefit-text">
+                  <h3>Eudaimonic Growth &amp; Resilience</h3>
+                  <p>Cultivate deeper purposeful living, inner balance, and long-term fulfillment.</p>
+                </div>
+              </div>
+
+              <div class="happyu-benefit-card">
+                <span class="happyu-benefit-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="4.5" />
+                    <circle cx="12" cy="12" r="1" />
+                  </svg>
+                </span>
+                <div class="happyu-benefit-text">
+                  <h3>Holistic Mind, Soul &amp; Body</h3>
+                  <p>Align personal values with daily execution to drive intrinsic motivation.</p>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- TAB 2: WORKOUTS -->
           <div class="tab-page" id="tab-workouts">
-            <div class="section-header" style="margin-top: 6px;">
-              <h2>Samurai Routines</h2>
+            <div class="nutrition-hero-row">
+              <div class="routines-hero-header" style="margin-top: 0; margin-bottom: 0;">
+                <h1 class="routines-hero-title">Samurai Routines</h1>
+                <p class="routines-hero-sub">Curated training paths for strength, mobility, and Ikigai.</p>
+              </div>
+              <div class="nutrition-view-toggle" id="workoutsViewToggle" role="group" aria-label="View mode">
+                <button type="button" class="nutrition-view-btn active" data-view="grid"
+                  onclick="setWorkoutsViewMode('grid')" title="Thumbnail View" aria-label="Thumbnail View">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                  </svg>
+                </button>
+                <button type="button" class="nutrition-view-btn" data-view="list" onclick="setWorkoutsViewMode('list')"
+                  title="List View" aria-label="List View">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <circle cx="4" cy="6" r="1" fill="currentColor"></circle>
+                    <circle cx="4" cy="12" r="1" fill="currentColor"></circle>
+                    <circle cx="4" cy="18" r="1" fill="currentColor"></circle>
+                  </svg>
+                </button>
+              </div>
             </div>
-            
-            <!-- Filter Chips -->
-            <div class="filter-chips" id="workoutFilterChips">
-              <button class="chip active" data-goal="all">All Goals</button>
-              <button class="chip" data-goal="Build Muscle">Build Muscle</button>
-              <button class="chip" data-goal="Lose Weight">Lose Weight</button>
-              <button class="chip" data-goal="Samurai Mind & Body">Mind & Body</button>
+
+            <!-- Filter Segmented Bar -->
+            <div class="filter-chips routines-chips" id="workoutFilterChips">
+              <button class="chip active" data-goal="all">All</button>
+              <button class="chip" data-goal="Build Muscle">Muscle</button>
+              <button class="chip" data-goal="Lose Weight">Cardio</button>
+              <button class="chip" data-goal="Samurai Mind & Body">Mind</button>
               <button class="chip" data-goal="Stay Fit & Agile">Agility</button>
             </div>
 
@@ -197,186 +1053,723 @@
 
           <!-- TAB 3: EXERCISES -->
           <div class="tab-page" id="tab-exercises">
-            <div class="section-header" style="margin-top: 6px;">
-              <h2>Exercise Directory</h2>
+            <div class="nutrition-hero-row">
+              <div class="routines-hero-header" style="margin-top: 0; margin-bottom: 0;">
+                <h2 class="routines-hero-title">Exercise Directory</h2>
+                <p class="routines-hero-sub">Precision form, muscle mastery &amp; movement science</p>
+              </div>
+              <div class="nutrition-view-toggle" id="exercisesViewToggle" role="group" aria-label="View mode">
+                <button type="button" class="nutrition-view-btn active" data-view="grid"
+                  onclick="setExercisesViewMode('grid')" title="Thumbnail View" aria-label="Thumbnail View">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                  </svg>
+                </button>
+                <button type="button" class="nutrition-view-btn" data-view="list" onclick="setExercisesViewMode('list')"
+                  title="List View" aria-label="List View">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <circle cx="4" cy="6" r="1" fill="currentColor"></circle>
+                    <circle cx="4" cy="12" r="1" fill="currentColor"></circle>
+                    <circle cx="4" cy="18" r="1" fill="currentColor"></circle>
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <!-- Search Bar -->
-            <div style="margin-bottom: 14px;">
-              <input type="text" id="exerciseSearchInput" placeholder="🔍 Search exercises, muscles, equipment..." 
-                     style="width: 100%; padding: 10px 14px; background: #181926; border: 1px solid var(--card-border); border-radius: 12px; color: #fff; font-size: 13px; outline: none;">
+            <div class="exercise-search-wrap">
+              <svg class="exercise-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="exerciseSearchInput" class="exercise-search-input"
+                placeholder="Search exercises, muscles, equipment...">
             </div>
 
             <!-- Filter Chips -->
-            <div class="filter-chips" id="exerciseFilterChips">
+            <div class="filter-chips exercise-filter-chips" id="exerciseFilterChips">
               <button class="chip active" data-bodypart="all">All Muscles</button>
               <button class="chip" data-bodypart="Chest">Chest</button>
               <button class="chip" data-bodypart="Back">Back</button>
               <button class="chip" data-bodypart="Arms">Arms</button>
               <button class="chip" data-bodypart="Shoulders">Shoulders</button>
-              <button class="chip" data-bodypart="Abs">Abs & Core</button>
+              <button class="chip" data-bodypart="Abs">Abs &amp; Core</button>
               <button class="chip" data-bodypart="Legs">Legs</button>
             </div>
 
-            <div class="exercise-grid" id="exercisesGrid"></div>
+            <div id="exercisesGrid"></div>
           </div>
 
           <!-- TAB 4: NUTRITION & RECIPES -->
           <div class="tab-page" id="tab-recipes">
-            <div class="section-header" style="margin-top: 6px;">
-              <h2>Samurai Nutrition</h2>
+            <div class="nutrition-hero-row">
+              <div class="routines-hero-header" style="padding-bottom:0;">
+                <h1 class="routines-hero-title">Samurai Nutrition</h1>
+                <p class="routines-hero-sub">Clean, energizing meals formulated for physical vitality.</p>
+              </div>
+              <div class="nutrition-view-toggle" id="recipesViewToggle" role="group" aria-label="View mode">
+                <button type="button" class="nutrition-view-btn active" data-view="grid"
+                  onclick="setRecipesViewMode('grid')" title="Thumbnail View" aria-label="Thumbnail View">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="7" height="7" x="3" y="3" rx="1.5" />
+                    <rect width="7" height="7" x="14" y="3" rx="1.5" />
+                    <rect width="7" height="7" x="3" y="14" rx="1.5" />
+                    <rect width="7" height="7" x="14" y="14" rx="1.5" />
+                  </svg>
+                </button>
+                <button type="button" class="nutrition-view-btn" data-view="list" onclick="setRecipesViewMode('list')"
+                  title="List View" aria-label="List View">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" x2="21" y1="6" y2="6" />
+                    <line x1="8" x2="21" y1="12" y2="12" />
+                    <line x1="8" x2="21" y1="18" y2="18" />
+                    <line x1="3" x2="3.01" y1="6" y2="6" />
+                    <line x1="3" x2="3.01" y1="12" y2="12" />
+                    <line x1="3" x2="3.01" y1="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
             </div>
-            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">Clean, energizing recipes formulated for physical vitality and mental clarity.</p>
-            <div id="recipesList"></div>
+            <div id="recipesList" style="margin-top:16px;"></div>
           </div>
 
           <!-- TAB 5: QUOTES & MIND -->
           <div class="tab-page" id="tab-quotes">
-            <div class="section-header" style="margin-top: 6px;">
-              <h2>Daily Samurai Wisdom</h2>
+            <div class="routines-hero-header">
+              <h1 class="routines-hero-title">Daily Samurai Wisdom</h1>
+              <p class="routines-hero-sub">Inspirational teachings by Manny Anchan to elevate your spirit and focus.</p>
             </div>
-            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">Inspirational teachings by Manny Anchan to elevate your spirit throughout your fitness journey.</p>
             <div id="quotesList"></div>
+
+            <div class="section-header" style="margin-top: 24px;">
+              <h2>Samurai Journal</h2>
+            </div>
+            <p class="wisdom-journal-sub">Articles &amp; reflections synced from your Samurai library.</p>
+            <div id="postsList"></div>
           </div>
 
         </div>
 
-        <!-- Interactive Workout Player Fullscreen Sheet -->
-        <div class="player-overlay" id="workoutPlayer">
-          <div class="player-header">
-            <span style="font-size: 13px; font-weight: 700; color: var(--primary);" id="playerTitle">Workout Session</span>
-            <button class="player-close" onclick="closeWorkoutPlayer()">✕</button>
-          </div>
-          <div class="player-body">
-            <div class="player-img-wrap">
-              <img id="playerImg" class="player-img" src="" alt="Exercise">
-            </div>
-            <h3 class="player-exercise-title" id="playerExerciseTitle">Exercise</h3>
-            <p class="player-exercise-sub" id="playerExerciseSub">Exercise 1 of 4</p>
+        <!-- Full-Bleed Workout Detail Hero Sheet -->
+        <div class="wd-overlay" id="workoutDetailOverlay">
+          <img id="wdHeroBg" class="wd-hero-bg" src="" alt="">
+          <div class="wd-hero-scrim" aria-hidden="true"></div>
 
-            <!-- Circular Timer -->
-            <div class="timer-circle-wrap">
-              <svg class="timer-svg" viewBox="0 0 160 160">
-                <circle class="timer-bg-circle" cx="80" cy="80" r="70"></circle>
-                <circle class="timer-progress-circle" id="timerProgress" cx="80" cy="80" r="70"></circle>
+          <div class="wd-top-bar">
+            <button type="button" class="header-square-btn" onclick="closeWorkoutDetail()" title="Back"
+              aria-label="Back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
               </svg>
-              <div class="timer-display">
-                <span class="timer-number" id="timerNumber">45</span>
-                <span class="timer-label">Seconds</span>
+            </button>
+            <button type="button" class="header-square-btn" onclick="toggleWorkoutDetailsDrawer()"
+              title="Workout Breakdown" aria-label="Workout Details">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="wd-bottom-content">
+            <span class="wd-total-pill" id="wdTotalBadge">4 EXERCISES</span>
+            <h1 class="wd-title" id="wdTitle">Morning Ikigai Awakening</h1>
+            <p class="wd-sub" id="wdSub">With Manny Anchan</p>
+
+            <div class="wd-stats-grid">
+              <div class="wd-stat-col">
+                <svg class="wd-stat-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <div class="wd-stat-val" id="wdTime">45 Min</div>
+                <div class="wd-stat-lbl">Time</div>
+              </div>
+              <div class="wd-stat-col">
+                <svg class="wd-stat-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                </svg>
+                <div class="wd-stat-val" id="wdCalorie">320</div>
+                <div class="wd-stat-lbl">Calorie</div>
+              </div>
+              <div class="wd-stat-col">
+                <svg class="wd-stat-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6.5 6.5v11" />
+                  <path d="M17.5 6.5v11" />
+                  <path d="M3.5 9v6" />
+                  <path d="M20.5 9v6" />
+                  <path d="M6.5 12h11" />
+                </svg>
+                <div class="wd-stat-val" id="wdSets">3×4</div>
+                <div class="wd-stat-lbl">Sets</div>
               </div>
             </div>
 
-            <!-- Controls -->
-            <div class="player-controls">
-              <button class="btn-player-round" onclick="prevExercise()" title="Previous Exercise">⏮️</button>
-              <button class="btn-player-round btn-player-play" onclick="toggleTimer()">
-                <span id="playBtnIcon">▶️</span>
+            <!-- Expandable Exercise Breakdown -->
+            <div class="wd-details-drawer" id="wdDetailsDrawer">
+              <div class="wd-details-inner" id="wdExerciseList"></div>
+            </div>
+
+            <div class="wd-actions-row">
+              <button type="button" class="wd-btn-details" onclick="toggleWorkoutDetailsDrawer()">
+                <span>Details</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" x2="8" y1="13" y2="13" />
+                  <line x1="16" x2="8" y1="17" y2="17" />
+                </svg>
               </button>
-              <button class="btn-player-round" onclick="nextExercise()" title="Next Exercise">⏭️</button>
+              <button type="button" class="wd-btn-start" onclick="startWorkoutFromDetail()">
+                <span>Start</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="13" r="8" />
+                  <path d="M12 9v4l2 2" />
+                  <path d="M5 3 2 6" />
+                  <path d="m22 6-3-3" />
+                  <path d="M10 2h4" />
+                </svg>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Exercise Detail Modal -->
-        <div class="player-overlay" id="exerciseDetailModal">
-          <div class="player-header">
-            <span style="font-size: 13px; font-weight: 700; color: var(--primary);">Exercise Technique</span>
-            <button class="player-close" onclick="closeExerciseDetail()">✕</button>
+        <!-- Interactive Full-Bleed Workout Player -->
+        <div class="player-overlay" id="workoutPlayer">
+          <img id="playerImg" class="player-hero-bg" src="" alt="Exercise" style="display:none;">
+          <video id="playerHeroVideo" class="player-hero-bg" loop muted playsinline preload="auto"
+            aria-label="Exercise demonstration video" style="display:none;"></video>
+          <canvas id="playerDemoCanvas" class="player-demo-canvas" style="display:none;" aria-hidden="true"></canvas>
+          <div class="player-hero-scrim" aria-hidden="true"></div>
+
+          <!-- Top Bar -->
+          <div class="player-top-bar">
+            <button type="button" class="header-square-btn" onclick="closeWorkoutPlayer()" title="Back"
+              aria-label="Back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <h2 class="player-top-title" id="playerExerciseTitle">Exercise</h2>
+            <div class="player-top-actions">
+              <button type="button" class="header-square-btn player-sound-btn" id="playerSoundBtn"
+                onclick="toggleSound()" title="Voice Coach &amp; Sound" aria-label="Toggle Voice Coach and Sound">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </button>
+              <button type="button" class="header-square-btn" onclick="togglePlayerGuide()" title="How to do"
+                aria-label="Exercise Guide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <div class="player-body" style="align-items: flex-start; text-align: left;">
-            <div class="player-img-wrap" style="height: 180px;">
-              <img id="detailImg" class="player-img" src="" alt="Detail">
+
+          <!-- Live Phase / Demo Pill -->
+          <div class="player-demo-badge" id="playerDemoBadge" style="display:none;">
+            <span class="player-demo-dot"></span>
+            <span id="playerDemoBadgeText">TAP ▶ TO START WORKOUT</span>
+          </div>
+
+          <!-- Exercise Guide + Live Set Dots -->
+          <div class="player-guide-drawer open" id="playerGuideDrawer">
+            <div class="player-guide-card">
+              <div class="player-guide-head">
+                <div>
+                  <span class="player-guide-kicker" id="playerTitle">Workout Session</span>
+                  <div class="player-guide-sub" id="playerExerciseSub">Exercise 1 of 4</div>
+                </div>
+                <div class="player-skip-group">
+                  <button type="button" class="player-skip-btn" onclick="prevExercise()" title="Previous Exercise"
+                    aria-label="Previous Exercise">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <button type="button" class="player-skip-btn" onclick="nextExercise()" title="Next Exercise"
+                    aria-label="Next Exercise">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Set Tracker & Personal Best Strip -->
+              <div class="player-set-bar">
+                <div class="player-set-dots" id="playerSetDots" aria-label="Set progress"></div>
+                <span class="player-pr-pill" id="playerPrHint">Target: Set 1</span>
+              </div>
+
+              <div class="player-guide-copy-wrap" id="playerGuideCopyWrap">
+                <p class="player-guide-body" id="playerInstructions">Follow controlled form and steady breathing.</p>
+                <p class="player-guide-tip" id="playerTips">Keep your core engaged throughout the movement.</p>
+              </div>
             </div>
-            <h3 class="player-exercise-title" id="detailTitle" style="margin-bottom: 4px;">Exercise Title</h3>
-            <p id="detailMeta" style="font-size: 12px; color: var(--primary); margin-bottom: 16px; font-weight: 600;">Category</p>
-            
-            <div class="stats-row" style="width: 100%; margin-bottom: 16px;">
-              <div class="stat-box">
-                <div class="stat-val" id="detailSets">4 Sets</div>
-                <div class="stat-lbl">Target</div>
+          </div>
+
+          <!-- Bottom Timer, Progressive Overload Log & Controls -->
+          <div class="player-bottom-stage">
+            <!-- Inline Optional Weight / Reps Log & Complete Set Bar -->
+            <div class="player-log-strip" id="playerSetLogBar">
+              <div class="player-log-stepper" id="playerWeightGroup" title="Optional weight for Progressive Overload">
+                <button type="button" class="player-step-btn" onclick="stepPlayerLog('weight', -2.5)"
+                  aria-label="Decrease weight">−</button>
+                <input type="number" id="playerWeightInput" class="player-log-input" value="0" min="0" max="500"
+                  step="2.5" aria-label="Weight in kg">
+                <span class="player-log-unit" id="playerWeightUnit">kg</span>
+                <button type="button" class="player-step-btn" onclick="stepPlayerLog('weight', 2.5)"
+                  aria-label="Increase weight">+</button>
               </div>
-              <div class="stat-box">
-                <div class="stat-val" id="detailReps">12 Reps</div>
-                <div class="stat-lbl">Volume</div>
+              <div class="player-log-stepper" title="Repetitions or seconds completed">
+                <button type="button" class="player-step-btn" onclick="stepPlayerLog('reps', -1)"
+                  aria-label="Decrease reps">−</button>
+                <input type="number" id="playerRepsInput" class="player-log-input" value="12" min="1" max="300" step="1"
+                  aria-label="Reps completed">
+                <span class="player-log-unit" id="playerRepsUnit">reps</span>
+                <button type="button" class="player-step-btn" onclick="stepPlayerLog('reps', 1)"
+                  aria-label="Increase reps">+</button>
               </div>
-              <div class="stat-box">
-                <div class="stat-val" id="detailRest">60s</div>
-                <div class="stat-lbl">Rest Interval</div>
+              <button type="button" class="player-set-done-btn" id="playerCompleteSetBtn"
+                onclick="completeCurrentSet()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span id="playerCompleteSetLabel">Done Set 1</span>
+              </button>
+            </div>
+
+            <div class="player-big-timer" id="timerNumber">00 : 45</div>
+            <div class="player-progress-wrap" id="playerProgressWrap" aria-hidden="true">
+              <div class="player-progress-track">
+                <div class="player-progress-fill" id="playerProgressFill"></div>
               </div>
             </div>
 
-            <h4 style="font-size: 14px; color: #fff; margin-bottom: 6px;">Execution Steps:</h4>
-            <p id="detailInstructions" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;"></p>
+            <div class="player-bottom-grid">
+              <div class="player-stat-pill">
+                <span>Session / Rest</span>
+                <strong id="playerWorkoutTime">45m · 60s Rest</strong>
+              </div>
 
-            <h4 style="font-size: 14px; color: var(--primary); margin-bottom: 6px;">Samurai Form Tip:</h4>
-            <div style="background: rgba(229, 169, 59, 0.1); border-left: 3px solid var(--primary); padding: 10px 14px; border-radius: 6px; width: 100%;">
-              <p id="detailTips" style="font-size: 12px; color: #fff; line-height: 1.5;"></p>
+              <button type="button" class="player-center-play" onclick="toggleTimer()" aria-label="Play or Pause">
+                <span id="playBtnIcon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="7 4 20 12 7 20 7 4" />
+                  </svg>
+                </span>
+              </button>
+
+              <div class="player-stat-pill">
+                <span>Current Set</span>
+                <strong id="playerRepsInfo">Set 1/4 · 12</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto Rest Countdown Overlay Screen -->
+          <div class="player-rest-overlay" id="playerRestView" aria-live="polite">
+            <div class="player-rest-top">
+              <span class="player-rest-badge" id="playerRestBadge">SAMURAI RECOVERY</span>
+              <button type="button" class="header-square-btn player-sound-btn" id="playerRestSoundBtn"
+                onclick="toggleSound()" title="Toggle Voice Coach" aria-label="Toggle Voice Coach and Sound">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="player-rest-center">
+              <div class="player-rest-pr-banner" id="playerRestPrBanner" style="display:none;">
+                🏆 NEW PERSONAL BEST LOGGED!
+              </div>
+
+              <div class="player-rest-ring-wrap">
+                <svg class="player-rest-ring-svg" viewBox="0 0 160 160" aria-hidden="true">
+                  <circle class="player-rest-ring-bg" cx="80" cy="80" r="70" />
+                  <circle class="player-rest-ring-progress" id="playerRestRingCircle" cx="80" cy="80" r="70" />
+                </svg>
+                <div class="player-rest-ring-inner">
+                  <span class="player-rest-ring-kicker">REST</span>
+                  <div class="player-rest-timer" id="playerRestTimer">00 : 45</div>
+                  <span class="player-rest-breath">Inhale 4s · Exhale 6s</span>
+                </div>
+              </div>
+
+              <div class="player-rest-logged-chip" id="playerRestLoggedChip">Set 1 Completed</div>
+
+              <div class="player-rest-next-card">
+                <img id="playerRestNextImg" class="player-rest-next-img" src="" alt="Up next">
+                <div class="player-rest-next-info">
+                  <span class="player-rest-next-kicker" id="playerRestNextKicker">UP NEXT</span>
+                  <h4 class="player-rest-next-title" id="playerRestNextTitle">Incline Dumbbell Chest Press</h4>
+                  <p class="player-rest-next-meta" id="playerRestNextMeta">Set 2 of 4 · 10-12 Reps</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="player-rest-actions">
+              <button type="button" class="player-rest-add-btn" onclick="addRestSeconds(15)">+15s</button>
+              <button type="button" class="player-rest-skip-btn" onclick="skipRestPhase()">Skip Rest →</button>
+            </div>
+          </div>
+
+          <!-- Post-Workout Celebration Overlay Screen -->
+          <div class="player-celebration-overlay" id="playerCelebrationView" aria-live="polite">
+            <canvas class="celebration-confetti-canvas" id="celebrationConfettiCanvas" aria-hidden="true"></canvas>
+            <div class="celebration-content">
+              <div class="celebration-crest" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#14100d" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                </svg>
+              </div>
+              <span class="celebration-kicker">BUSHIDO SESSION COMPLETE</span>
+              <h2 class="celebration-title" id="celWorkoutTitle">Warrior Full Body Strength</h2>
+              <p class="celebration-sub" id="celSubtitle">Disciplined movement strengthens mind and body.</p>
+
+              <div class="celebration-kpi-grid">
+                <div class="celebration-kpi-card">
+                  <span class="cel-kpi-lbl">Total Time</span>
+                  <strong class="cel-kpi-val" id="celMinutes">45 Min</strong>
+                  <small class="cel-kpi-sub" id="celElapsedSub">Guided Session</small>
+                </div>
+                <div class="celebration-kpi-card">
+                  <span class="cel-kpi-lbl">Calories Burnt</span>
+                  <strong class="cel-kpi-val" id="celCalories">380 kcal</strong>
+                  <small class="cel-kpi-sub">Energy Expended</small>
+                </div>
+                <div class="celebration-kpi-card is-accent">
+                  <span class="cel-kpi-lbl">Samurai Streak</span>
+                  <strong class="cel-kpi-val" id="celStreak">🔥 1 Day</strong>
+                  <small class="cel-kpi-sub" id="celStreakBest">Best 1d</small>
+                </div>
+                <div class="celebration-kpi-card">
+                  <span class="cel-kpi-lbl">Sets &amp; Overload</span>
+                  <strong class="cel-kpi-val" id="celSets">14 Sets</strong>
+                  <small class="cel-kpi-sub" id="celVolume">Logged Today</small>
+                </div>
+              </div>
+
+              <div class="celebration-pr-box" id="celPrBox" style="display:none;">
+                <div class="celebration-pr-head">🏆 Personal Bests Unlocked</div>
+                <div class="celebration-pr-list" id="celPrList"></div>
+              </div>
+
+              <div class="celebration-actions">
+                <div class="celebration-share-row">
+                  <button type="button" class="cel-share-btn" onclick="shareWorkoutAchievement()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="18" cy="5" r="3" />
+                      <circle cx="6" cy="12" r="3" />
+                      <circle cx="18" cy="19" r="3" />
+                      <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+                      <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+                    </svg>
+                    <span>Share Achievement</span>
+                  </button>
+                  <button type="button" class="cel-download-btn" onclick="downloadAchievementCard()"
+                    title="Download Victory Card PNG" aria-label="Download Victory Card PNG">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" x2="12" y1="15" y2="3" />
+                    </svg>
+                  </button>
+                </div>
+                <button type="button" class="cel-done-btn" onclick="finishCelebrationAndClose()">Done · Back to Workouts</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Recipe Detail Modal -->
-        <div class="player-overlay" id="recipeDetailModal">
+        <!-- Exercise Detail Modal (Ultra-Modern Full-Bleed Theme) -->
+        <div class="wd-overlay diet-detail-overlay" id="exerciseDetailModal">
+          <img id="detailImg" class="wd-hero-bg diet-hero-bg exercise-detail-hero-img" src="" alt="Detail"
+            style="opacity:0.92;">
+          <video id="detailHeroVideo" class="wd-hero-bg diet-hero-bg exercise-detail-hero-img exercise-detail-video"
+            autoplay loop muted playsinline preload="auto" style="display:none;"></video>
+          <canvas id="detailDemoCanvas" class="exercise-detail-demo-canvas" style="display:none;"
+            aria-hidden="true"></canvas>
+          <div class="wd-hero-scrim diet-hero-scrim exercise-detail-scrim"></div>
+          <div class="wd-top-bar">
+            <button type="button" class="wd-back-btn" onclick="closeExerciseDetail()" aria-label="Back">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <span class="diet-top-kicker">Exercise Technique</span>
+            <button type="button" class="wd-back-btn" onclick="closeExerciseDetail()" aria-label="Close">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="wd-scroll-body diet-scroll-body">
+            <div class="wd-hero-spacer diet-hero-spacer exercise-detail-hero-spacer"></div>
+            <div class="exercise-detail-cue" id="detailDemoCue" style="display:none;">
+              <span class="player-demo-dot"></span>
+              <span id="detailDemoCueText">PRESSURE POINTS ACTIVE</span>
+            </div>
+            <div class="wd-content">
+              <div class="wd-category-pill" id="detailMeta">Category</div>
+              <h2 class="wd-title diet-detail-title" id="detailTitle">Exercise Title</h2>
+              <div class="detail-pr-strip" id="detailPrBanner" style="display:none;"></div>
+
+              <div class="wd-stats-grid diet-stats-grid">
+                <div class="wd-stat-card">
+                  <div class="wd-stat-val" id="detailSets">4 Sets</div>
+                  <div class="wd-stat-lbl">Target</div>
+                </div>
+                <div class="wd-stat-card">
+                  <div class="wd-stat-val" id="detailReps">12 Reps</div>
+                  <div class="wd-stat-lbl">Volume</div>
+                </div>
+                <div class="wd-stat-card">
+                  <div class="wd-stat-val" id="detailRest">60s</div>
+                  <div class="wd-stat-lbl">Rest Interval</div>
+                </div>
+              </div>
+
+              <div class="diet-glass-section">
+                <h4 class="diet-section-kicker">Execution Steps</h4>
+                <p id="detailInstructions" class="diet-instructions-copy"></p>
+              </div>
+
+              <div class="exercise-tip-card">
+                <h4 class="diet-section-kicker">Samurai Form Tip</h4>
+                <p id="detailTips" class="exercise-tip-copy"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Bleed Recipe / Diet Detail Modal -->
+        <div class="wd-overlay diet-detail-overlay" id="recipeDetailModal">
+          <img id="recipeDetailImg" class="wd-hero-bg diet-hero-bg" src="" alt="Recipe">
+          <div class="wd-hero-scrim diet-hero-scrim" aria-hidden="true"></div>
+
+          <div class="wd-top-bar">
+            <button type="button" class="header-square-btn" onclick="closeRecipeDetail()" title="Back"
+              aria-label="Back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <span class="diet-top-kicker">Samurai Nutrition</span>
+            <span style="width:36px;"></span>
+          </div>
+
+          <div class="diet-scroll-body">
+            <div class="diet-hero-spacer"></div>
+            <span class="wd-total-pill" id="recipeDetailCategory">BREAKFAST</span>
+            <h1 class="diet-detail-title" id="recipeDetailTitle">Recipe</h1>
+
+            <div class="wd-stats-grid diet-stats-grid">
+              <div class="wd-stat-col">
+                <svg class="wd-stat-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fde047"
+                  stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                </svg>
+                <div class="wd-stat-val" id="recipeDetailCalories">320 kcal</div>
+                <div class="wd-stat-lbl">Energy</div>
+              </div>
+              <div class="wd-stat-col">
+                <svg class="wd-stat-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fde047"
+                  stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <div class="wd-stat-val" id="recipeDetailTime">10 Min</div>
+                <div class="wd-stat-lbl">Prep Time</div>
+              </div>
+              <div class="wd-stat-col">
+                <svg class="wd-stat-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fde047"
+                  stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12h16a8 8 0 0 1-16 0Z" />
+                  <path d="M8 19.5h8" />
+                </svg>
+                <div class="wd-stat-val" id="recipeDetailServings">1 Serving</div>
+                <div class="wd-stat-lbl">Portion</div>
+              </div>
+            </div>
+
+            <div class="diet-glass-section">
+              <div class="diet-section-kicker">Ingredients</div>
+              <ul class="diet-ingredients-list" id="recipeDetailIngredients"></ul>
+            </div>
+
+            <div class="diet-glass-section">
+              <div class="diet-section-kicker">Preparation</div>
+              <p class="diet-instructions-copy" id="recipeDetailInstructions"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post / Article Detail Modal -->
+        <div class="player-overlay" id="postDetailModal">
           <div class="player-header">
-            <span style="font-size: 13px; font-weight: 700; color: var(--primary);">Samurai Nutrition</span>
-            <button class="player-close" onclick="closeRecipeDetail()">✕</button>
+            <span style="font-size: 13px; font-weight: 400; color: var(--primary);">Samurai Journal</span>
+            <button class="player-close" onclick="closePostDetail()">✕</button>
           </div>
           <div class="player-body" style="align-items: flex-start; text-align: left;">
-            <div class="player-img-wrap" style="height: 180px;">
-              <img id="recipeDetailImg" class="player-img" src="" alt="Recipe">
+            <div class="player-img-wrap" style="height: 190px;">
+              <img id="postDetailImg" class="player-img" src="" alt="Article">
             </div>
-            <h3 class="player-exercise-title" id="recipeDetailTitle" style="margin-bottom: 4px;">Recipe</h3>
-            <p id="recipeDetailCategory" style="font-size: 12px; color: var(--primary); margin-bottom: 16px; font-weight: 600;">Breakfast</p>
-            
-            <div class="stats-row" style="width: 100%; margin-bottom: 16px;">
-              <div class="stat-box">
-                <div class="stat-val" id="recipeDetailCalories">320 kcal</div>
-                <div class="stat-lbl">Energy</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-val" id="recipeDetailTime">10 Min</div>
-                <div class="stat-lbl">Prep Time</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-val" id="recipeDetailServings">1 Serving</div>
-                <div class="stat-lbl">Portion</div>
-              </div>
-            </div>
-
-            <h4 style="font-size: 14px; color: #fff; margin-bottom: 8px;">Ingredients:</h4>
-            <ul id="recipeDetailIngredients" style="font-size: 13px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 16px; padding-left: 20px;"></ul>
-
-            <h4 style="font-size: 14px; color: #fff; margin-bottom: 6px;">Instructions:</h4>
-            <p id="recipeDetailInstructions" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;"></p>
+            <span class="badge badge-goal" id="postDetailTag" style="margin-bottom: 8px;">Mindset</span>
+            <h3 class="player-exercise-title" id="postDetailTitle" style="margin-bottom: 4px;">Article Title</h3>
+            <p id="postDetailDate" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">Oct 20,
+              2026</p>
+            <p id="postDetailSummary" style="font-size: 14px; color: rgba(255,250,245,0.9); line-height: 1.65;"></p>
           </div>
         </div>
 
         <!-- Bottom Navigation Bar -->
-        <nav class="app-bottom-nav">
-          <button class="nav-item active" data-tab="home">
-            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-            <span>Home</span>
+        <!-- Bottom Floating Pill Navigation -->
+        <nav class="app-bottom-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-tab="home" title="Home" aria-label="Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M3 10.5 12 3l9 7.5V19a2 2 0 0 1-2 2h-4.5v-5.5a2.5 2.5 0 0 0-5 0V21H5a2 2 0 0 1-2-2v-8.5Z" />
+            </svg>
           </button>
-          <button class="nav-item" data-tab="workouts">
-            <svg viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/></svg>
-            <span>Workouts</span>
+          <button class="nav-item" data-tab="workouts" title="Workouts" aria-label="Workouts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M6.5 6.5v11" />
+              <path d="M17.5 6.5v11" />
+              <path d="M3.5 9v6" />
+              <path d="M20.5 9v6" />
+              <path d="M6.5 12h11" />
+            </svg>
           </button>
-          <button class="nav-item" data-tab="exercises">
-            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
-            <span>Exercises</span>
+          <button class="nav-item nav-item-center" data-tab="exercises" title="Exercises" aria-label="Exercises">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M4 6a2 2 0 0 1 2-2h5v1a7 7 0 0 1-7 7H4V6zm16 0a2 2 0 0 0-2-2h-5v1a7 7 0 0 0 7 7h0V6zM4 18a2 2 0 0 0 2 2h5v-1a7 7 0 0 0-7-7H4v6zm16 0a2 2 0 0 1-2 2h-5v-1a7 7 0 0 1 7-7h0v6z" />
+            </svg>
           </button>
-          <button class="nav-item" data-tab="recipes">
-            <svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
-            <span>Nutrition</span>
+          <button class="nav-item" data-tab="recipes" title="Nutrition" aria-label="Nutrition">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M4 12h16a8 8 0 0 1-16 0Z" />
+              <path d="M8 19.5h8" />
+              <path d="M12 12V7.5c0-2 1.8-3.5 4-3.5-0.2 2.2-1.7 3.8-4 3.5Z" />
+            </svg>
           </button>
-          <button class="nav-item" data-tab="quotes">
-            <svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>
-            <span>Wisdom</span>
+          <button class="nav-item" data-tab="quotes" title="Wisdom" aria-label="Wisdom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M12 6.5C9.5 5 6 5 3.5 6.2v12C6 17 9.5 17 12 18.5c2.5-1.5 6-1.5 8.5-.3v-12C18 5 14.5 5 12 6.5Z" />
+              <path d="M12 6.5v12" />
+            </svg>
           </button>
         </nav>
 
         <!-- Home Bar Indicator -->
         <div class="home-indicator"></div>
+
+        <!-- 24/7 AI Samurai Coach Floating Button -->
+        <button type="button" class="ai-coach-fab" id="aiCoachFab" onclick="openAiCoach()" title="24/7 AI Samurai Coach"
+          aria-label="Open 24/7 AI Samurai Coach">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3Z" />
+            <path d="M5 17l1 2.2L8.2 20 6 20.8 5 23l-1-2.2L1.8 20 4 19.2 5 17Z" />
+          </svg>
+          <span>AI Coach</span>
+        </button>
+
+        <!-- 24/7 AI Samurai Coach Drawer -->
+        <div class="ai-coach-backdrop" id="aiCoachModal" onclick="if(event.target===this) closeAiCoach()">
+          <div class="ai-coach-sheet">
+            <div class="ai-coach-head">
+              <div class="ai-coach-id">
+                <span class="ai-coach-avatar" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16110c" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3Z" />
+                  </svg>
+                </span>
+                <div>
+                  <div class="ai-coach-title">AI Samurai Coach</div>
+                  <div class="ai-coach-status"><span class="ai-live-dot"></span> 24/7 Online</div>
+                </div>
+              </div>
+              <button type="button" class="social-modal-close" onclick="closeAiCoach()"
+                aria-label="Close AI Coach">✕</button>
+            </div>
+
+            <div class="ai-quick-chips" id="aiQuickChips">
+              <button type="button" class="ai-quick-chip"
+                onclick="askAiQuickPrompt('Suggest a workout for me today')">Suggest a workout</button>
+              <button type="button" class="ai-quick-chip" onclick="askAiQuickPrompt('How is my streak looking?')">How is
+                my streak?</button>
+              <button type="button" class="ai-quick-chip"
+                onclick="askAiQuickPrompt('Give me form tips for squats')">Squat form tip</button>
+              <button type="button" class="ai-quick-chip"
+                onclick="askAiQuickPrompt('Share an Ikigai mindset tip')">Ikigai mindset</button>
+            </div>
+
+            <div class="ai-coach-messages" id="aiCoachMessages"></div>
+
+            <form class="ai-coach-form" onsubmit="sendAiCoachMessage(event)">
+              <input type="text" id="aiCoachInput" class="ai-coach-input"
+                placeholder="Ask about workouts, form, streak..." autocomplete="off" required>
+              <button type="submit" class="ai-coach-send" id="aiCoachSendBtn" aria-label="Send message">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
 
       </div>
     </div>
@@ -385,4 +1778,5 @@
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>
