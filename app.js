@@ -10,11 +10,39 @@ let isTimerRunning = false;
 let soundEnabled = true;
 let audioCtx = null;
 
+// Safe storage helpers (prevents Safari Private Mode / WebKit quota errors)
+function safeStorageGet(store, key) {
+  try { return store.getItem(key); } catch (_) { return null; }
+}
+function safeStorageSet(store, key, val) {
+  try { store.setItem(key, val); } catch (_) { }
+}
+function safeStorageRemove(store, key) {
+  try { store.removeItem(key); } catch (_) { }
+}
+
+function unlockSafariMedia() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+  } catch (_) { }
+}
+
 // Audio Beep Generator using Web Audio API
 function playBeep(freq = 600, duration = 0.15) {
   if (!soundEnabled) return;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
@@ -34,7 +62,10 @@ let toastTimer = null;
 function showToast(msg) {
   const toast = document.getElementById('appToast');
   if (!toast) return;
-  const cleanMsg = String(msg || '').replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u2600-\u27BF\s]+/u, '').trim();
+  // Safari-safe leading symbol/emoji trim (avoids ES Unicode property escapes unsupported on older WebKit)
+  const cleanMsg = String(msg || '')
+    .replace(/^([\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]|\uFE0F|\u200D|\s)+/, '')
+    .trim();
   toast.innerHTML = `<span class="app-toast-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><span class="app-toast-msg"></span>`;
   const msgEl = toast.querySelector('.app-toast-msg');
   if (msgEl) msgEl.textContent = cleanMsg || msg;
@@ -190,7 +221,18 @@ function copyQuoteById(quoteId) {
 
 let speechRunId = 0;
 
-// Speak text using SpeechSynthesis (toggles play/pause/resume)
+let speechSpeakDelayTimer = null;
+
+function stopCoachSpeechQueue() {
+  if (speechSpeakDelayTimer) {
+    clearTimeout(speechSpeakDelayTimer);
+    speechSpeakDelayTimer = null;
+  }
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (_) { }
+  }
+}
+
 function speakQuote(text, quoteId = null) {
   if (!('speechSynthesis' in window)) {
     showToast('Speech audio not supported on this device');
@@ -200,7 +242,7 @@ function speakQuote(text, quoteId = null) {
   // Same quote already active -> toggle pause/resume
   if (activeSpeechText === text && (window.speechSynthesis.speaking || window.speechSynthesis.paused || isSpeechPaused)) {
     if (meshIsSpeaking && !isSpeechPaused) {
-      window.speechSynthesis.pause();
+      try { window.speechSynthesis.pause(); } catch (_) { }
       isSpeechPaused = true;
       meshIsSpeaking = false;
       setQuotePlayButtonState(false, text);
@@ -208,7 +250,7 @@ function speakQuote(text, quoteId = null) {
     }
     if (isSpeechPaused) {
       if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
+        try { window.speechSynthesis.resume(); } catch (_) { }
         isSpeechPaused = false;
         meshIsSpeaking = true;
         meshTargetEnergy = 0.75;
@@ -221,7 +263,7 @@ function speakQuote(text, quoteId = null) {
 
   speechRunId += 1;
   const myRunId = speechRunId;
-  window.speechSynthesis.cancel();
+  stopCoachSpeechQueue();
   activeSpeechText = text;
   activeSpeechQuoteId = quoteId || (APP_DATA.quotes || []).find(q => q.quote === text)?.id || null;
   isSpeechPaused = false;
@@ -258,7 +300,12 @@ function speakQuote(text, quoteId = null) {
   utter.onend = stopSpeakingAnim;
   utter.onerror = stopSpeakingAnim;
 
-  window.speechSynthesis.speak(utter);
+  // 45ms post-cancel delay prevents Safari WebKit from silently dropping the utterance
+  speechSpeakDelayTimer = setTimeout(() => {
+    speechSpeakDelayTimer = null;
+    if (myRunId !== speechRunId) return;
+    try { window.speechSynthesis.speak(utter); } catch (_) { stopSpeakingAnim(); }
+  }, 45);
 }
 
 // Toggle Collapsible Top Header
@@ -1238,8 +1285,13 @@ function playVictoryChord() {
 }
 
 let activeCoachUtter = null;
+let coachSpeakDelayTimer = null;
 
 function stopCoachSpeech() {
+  if (coachSpeakDelayTimer) {
+    clearTimeout(coachSpeakDelayTimer);
+    coachSpeakDelayTimer = null;
+  }
   if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch (_) { }
   }
@@ -1250,14 +1302,19 @@ function speakCoachCue(text, opts = {}) {
   if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
   try {
     if (opts.interrupt !== false) {
-      window.speechSynthesis.cancel();
+      stopCoachSpeech();
     }
     const utter = new SpeechSynthesisUtterance(text);
     utter.rate = opts.rate || 1.05;
     utter.pitch = opts.pitch || 1.0;
     utter.volume = 0.95;
     activeCoachUtter = utter;
-    window.speechSynthesis.speak(utter);
+    // Slight delay after cancel prevents Safari WebKit from swallowing queued cues
+    coachSpeakDelayTimer = setTimeout(() => {
+      coachSpeakDelayTimer = null;
+      if (!soundEnabled || activeCoachUtter !== utter) return;
+      try { window.speechSynthesis.speak(utter); } catch (_) { }
+    }, 45);
   } catch (_) { }
 }
 
@@ -1393,7 +1450,7 @@ function formatConciseStepBullets(text) {
   return clauses.slice(0, 4);
 }
 
-function startLoopingVideo(videoEl, src, shouldAutoplay = true) {
+function startLoopingVideo(videoEl, src, shouldAutoplay = true, posterUrl = '') {
   if (!videoEl || !src) return;
   videoEl.muted = true;
   videoEl.defaultMuted = true;
@@ -1403,6 +1460,12 @@ function startLoopingVideo(videoEl, src, shouldAutoplay = true) {
   videoEl.setAttribute('muted', '');
   videoEl.setAttribute('loop', '');
   videoEl.setAttribute('playsinline', '');
+  videoEl.setAttribute('webkit-playsinline', '');
+  if (posterUrl) {
+    videoEl.setAttribute('poster', posterUrl);
+  } else {
+    videoEl.removeAttribute('poster');
+  }
   if (shouldAutoplay) videoEl.setAttribute('autoplay', '');
   else videoEl.removeAttribute('autoplay');
   videoEl.dataset.allowAutoplay = shouldAutoplay ? '1' : '0';
@@ -1417,6 +1480,13 @@ function startLoopingVideo(videoEl, src, shouldAutoplay = true) {
         videoEl.play().catch(() => {});
       }
     });
+    videoEl.addEventListener('loadeddata', () => {
+      if (!videoEl.getAttribute('src') || videoEl.style.display === 'none') return;
+      const shouldPlay = videoEl.dataset.allowAutoplay === '1' || window.hqxIsTimerRunning;
+      if (!shouldPlay && videoEl.currentTime < 0.01) {
+        try { videoEl.currentTime = 0.01; } catch (_) {}
+      }
+    });
     videoEl.addEventListener('canplay', () => {
       if (videoEl.getAttribute('src') && videoEl.style.display !== 'none') {
         const shouldPlay = videoEl.dataset.allowAutoplay === '1' || window.hqxIsTimerRunning;
@@ -1429,14 +1499,12 @@ function startLoopingVideo(videoEl, src, shouldAutoplay = true) {
     });
   }
 
+  videoEl.pause();
   videoEl.src = src;
   videoEl.load();
-  try { videoEl.currentTime = 0; } catch (_) {}
   videoEl.style.display = 'block';
   if (shouldAutoplay) {
     videoEl.play().catch(() => {});
-  } else {
-    videoEl.pause();
   }
 }
 
@@ -1478,8 +1546,8 @@ function loadCurrentPlayerExercise(preserveSetIndex = false) {
   stopPlayerDemo();
 
   if (playerVideo && exercise.video) {
-    // Stay paused at frame 0 until user starts the Samurai Routine timer
-    startLoopingVideo(playerVideo, exercise.video, false);
+    // Stay paused at frame 0 until user starts the Samurai Routine timer; provide poster for Safari
+    startLoopingVideo(playerVideo, exercise.video, false, getExerciseHeroImage(exercise));
     playerVideo.style.setProperty('object-position', getExerciseVideoFocus(exercise, false), 'important');
     if (playerImg) playerImg.style.display = 'none';
     if (badgeEl && badgeTextEl) {
@@ -1579,6 +1647,7 @@ function resetTimer(seconds = 45) {
 }
 
 function toggleTimer() {
+  unlockSafariMedia();
   if (isTimerRunning) {
     pauseTimer();
   } else {
@@ -1886,6 +1955,7 @@ function addRestSeconds(extra = 15) {
 
 function skipRestPhase(autoFromZero = false) {
   if (playerPhase !== 'rest') return;
+  if (!autoFromZero) unlockSafariMedia();
   clearInterval(restTimerInterval);
   restTimerInterval = null;
   document.getElementById('playerRestView')?.classList.remove('active');
@@ -2265,7 +2335,7 @@ function openExerciseDetail(id) {
   stopDetailDemo();
 
   if (detailVideo && exercise.video) {
-    startLoopingVideo(detailVideo, exercise.video);
+    startLoopingVideo(detailVideo, exercise.video, true, getExerciseHeroImage(exercise));
     detailVideo.style.setProperty('object-position', getExerciseVideoFocus(exercise, true), 'important');
     if (detailImg) detailImg.style.display = 'none';
     if (detailCue && detailCueText) {
@@ -2360,9 +2430,31 @@ function showCopiedOverlay() {
 }
 
 function copyQuote(text) {
-  navigator.clipboard.writeText(`"${text}" — Manny Anchan`)
-    .then(() => showCopiedOverlay())
-    .catch(() => showToast('Failed to copy'));
+  const payload = `"${text}" — Manny Anchan`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(payload)
+      .then(() => showCopiedOverlay())
+      .catch(() => fallbackCopyText(payload));
+  } else {
+    fallbackCopyText(payload);
+  }
+}
+
+function fallbackCopyText(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showCopiedOverlay();
+  } catch (_) {
+    showToast('Failed to copy');
+  }
 }
 
 // Simulator Controls
@@ -2417,7 +2509,7 @@ function toggleSound() {
 let currentUser = null;
 
 function checkAuthStatus() {
-  const savedUser = localStorage.getItem('samurai_user') || sessionStorage.getItem('samurai_user');
+  const savedUser = safeStorageGet(localStorage, 'samurai_user') || safeStorageGet(sessionStorage, 'samurai_user');
   const loginScreen = document.getElementById('loginScreen');
 
   if (savedUser) {
@@ -2795,7 +2887,9 @@ function toggleReportingSection(forceOpen) {
     togglePrimaryGoalSection(false);
     toggleNotifSection(false);
     renderProfileReport();
-    setTimeout(() => drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 140);
+    setTimeout(() => {
+      try { drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) { drawer.scrollIntoView(); }
+    }, 140);
   }
 }
 
@@ -4231,10 +4325,13 @@ function updateUserUI(user) {
   renderAvatarSlot('headerAvatarWrap', 'headerAvatar', user?.avatar || '');
 }
 
-// Sync live data from Web Admin API
+// Sync live data from Web Admin API (always bypass Safari/proxy cache)
 async function syncFromBackend() {
   try {
-    const res = await fetch('api.php?route=data', { cache: 'no-store' });
+    const res = await fetch(`api.php?route=data&_=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+    });
     if (!res.ok) return;
     const liveData = await res.json();
     detectAdminContentAdditions(liveData);
@@ -4264,7 +4361,7 @@ function syncDynamicTaxonomyUI() {
         if (bpContainer.dataset.dragged) return;
         bpContainer.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
         this.classList.add('active');
-        this.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        try { this.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) { }
         const searchVal = document.getElementById('exerciseSearchInput')?.value || '';
         renderExercisesScreen(this.getAttribute('data-bodypart'), searchVal);
       });
@@ -4292,10 +4389,32 @@ function renderAllAppViews() {
   renderPostsScreen();
 }
 
+function applyFreshSessionCacheSweep() {
+  try {
+    const curVer = window.__HQX_APP_VERSION || '20261210.2';
+    const prevVer = safeStorageGet(localStorage, 'hqx_app_version');
+    if (prevVer !== curVer) {
+      safeStorageRemove(localStorage, 'hqx_seen_catalog_v1');
+      safeStorageSet(localStorage, 'hqx_app_version', curVer);
+    }
+  } catch (_) { }
+}
+
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
+  applyFreshSessionCacheSweep();
   updateClock();
   setInterval(updateClock, 1000);
+
+  // Lock horizontal scroll on Safari & older WebKit browsers (where overflow: clip may not block focus scrolling)
+  ['phoneDevice', 'workoutPlayer'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('scroll', () => { if (el.scrollLeft !== 0) el.scrollLeft = 0; }, { passive: true });
+  });
+  const appScreenEl = document.querySelector('.app-screen');
+  if (appScreenEl) {
+    appScreenEl.addEventListener('scroll', () => { if (appScreenEl.scrollLeft !== 0) appScreenEl.scrollLeft = 0; }, { passive: true });
+  }
 
   renderAllAppViews();
 
@@ -4329,6 +4448,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ch.onmessage = () => syncFromBackend();
   }
   window.addEventListener('focus', syncFromBackend);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncFromBackend();
+  });
 
   // Bottom Navigation tabs click handlers
   document.querySelectorAll('.nav-item').forEach(btn => {

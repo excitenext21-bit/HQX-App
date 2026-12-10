@@ -1,3 +1,24 @@
+DirectoryIndex index.html
+
+<IfModule mod_mime.c>
+  AddType video/mp4 .mp4
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header unset ETag
+  <FilesMatch "\.(html|htm|css|js|json|php)$">
+    Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header always set Pragma "no-cache"
+    Header always set Expires "0"
+  </FilesMatch>
+</IfModule>
+
+FileETag None
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{REQUEST_FILENAME} !-f

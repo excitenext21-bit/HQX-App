@@ -856,6 +856,8 @@ const server = http.createServer((req, res) => {
 
   const ext = path.extname(targetPath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const isNoStoreAsset = ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json';
+  const cacheHeader = isNoStoreAsset ? 'no-store, no-cache, must-revalidate' : 'no-cache';
 
   try {
     const stat = fs.statSync(targetPath);
@@ -872,19 +874,26 @@ const server = http.createServer((req, res) => {
           'Content-Length': (end - start) + 1,
           'Content-Type': contentType,
           'Access-Control-Allow-Origin': '*',
-          'Cache-Control': 'no-cache'
+          'Cache-Control': cacheHeader
         });
+        if (req.method === 'HEAD') { res.end(); return; }
         fs.createReadStream(targetPath, { start, end }).pipe(res);
         return;
       }
     }
-    res.writeHead(200, {
+    const headers = {
       'Accept-Ranges': 'bytes',
       'Content-Length': total,
       'Content-Type': contentType,
       'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'no-cache'
-    });
+      'Cache-Control': cacheHeader
+    };
+    if (isNoStoreAsset) {
+      headers['Pragma'] = 'no-cache';
+      headers['Expires'] = '0';
+    }
+    res.writeHead(200, headers);
+    if (req.method === 'HEAD') { res.end(); return; }
     fs.createReadStream(targetPath).pipe(res);
   } catch (err) {
     res.writeHead(500, { 'Content-Type': 'text/plain' });

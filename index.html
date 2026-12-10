@@ -3,13 +3,41 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Happiness Samurai — Mobile App Simulator</title>
   <link rel="shortcut icon" href="assets/logo.jpg">
+  <script>
+    (function () {
+      try {
+        window.__HQX_APP_VERSION = '20261210.2';
+        window.addEventListener('pageshow', function (e) {
+          if (e && e.persisted) {
+            window.location.reload();
+          }
+        });
+        if ('caches' in window) {
+          caches.keys().then(function (keys) {
+            for (var i = 0; i < keys.length; i++) caches.delete(keys[i]);
+          }).catch(function () {});
+        }
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            for (var i = 0; i < regs.length; i++) regs[i].unregister();
+          }).catch(function () {});
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=20261210b">
 </head>
 
 <body>
@@ -1258,7 +1286,7 @@
         <!-- Interactive Full-Bleed Workout Player -->
         <div class="player-overlay" id="workoutPlayer">
           <img id="playerImg" class="player-hero-bg" src="" alt="Exercise" style="display:none;">
-          <video id="playerHeroVideo" class="player-hero-bg" loop muted playsinline preload="auto"
+          <video id="playerHeroVideo" class="player-hero-bg" loop muted playsinline webkit-playsinline preload="auto"
             aria-label="Exercise demonstration video" style="display:none;"></video>
           <canvas id="playerDemoCanvas" class="player-demo-canvas" style="display:none;" aria-hidden="true"></canvas>
           <div class="player-hero-scrim" aria-hidden="true"></div>
@@ -1527,7 +1555,7 @@
           <img id="detailImg" class="wd-hero-bg diet-hero-bg exercise-detail-hero-img" src="" alt="Detail"
             style="opacity:0.92;">
           <video id="detailHeroVideo" class="wd-hero-bg diet-hero-bg exercise-detail-hero-img exercise-detail-video"
-            autoplay loop muted playsinline preload="auto" style="display:none;"></video>
+            autoplay loop muted playsinline webkit-playsinline preload="auto" style="display:none;"></video>
           <canvas id="detailDemoCanvas" class="exercise-detail-demo-canvas" style="display:none;"
             aria-hidden="true"></canvas>
           <div class="wd-hero-scrim diet-hero-scrim exercise-detail-scrim"></div>
@@ -1775,8 +1803,8 @@
     </div>
   </main>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=20261210b"></script>
+  <script src="app.js?v=20261210b"></script>
 </body>
 
 </html>
