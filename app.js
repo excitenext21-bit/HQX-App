@@ -2538,6 +2538,11 @@ function checkAuthStatus() {
 
 function completeAuthSession(user, remember = true) {
   currentUser = user;
+  if (user && !user.isGuest && user.email) {
+    try {
+      localStorage.setItem('samurai_biometric_user', JSON.stringify({ email: user.email, name: user.name || '' }));
+    } catch (_) { }
+  }
   if (remember) {
     localStorage.setItem('samurai_user', JSON.stringify(user));
     sessionStorage.removeItem('samurai_user');
@@ -2604,16 +2609,21 @@ async function handleMobileLogin(event) {
 
 async function handleBiometricLogin() {
   playBeep(1046, 0.15);
-  const savedRaw = localStorage.getItem('samurai_user');
-  let targetEmail = 'samurai@happiness.com';
-  let targetName = 'Manny Anchan';
+  let targetEmail = '';
+  let targetName = '';
   try {
-    const parsed = savedRaw ? JSON.parse(savedRaw) : null;
+    const bioRaw = localStorage.getItem('samurai_biometric_user') || localStorage.getItem('samurai_user');
+    const parsed = bioRaw ? JSON.parse(bioRaw) : null;
     if (parsed?.email && parsed.email !== 'guest@happiness.com') {
       targetEmail = parsed.email;
-      targetName = parsed.name || targetName;
+      targetName = parsed.name || '';
     }
   } catch (_) { }
+
+  if (!targetEmail) {
+    showToast('🔐 Sign in with your account once to enable Face ID');
+    return;
+  }
 
   try {
     const res = await fetch(hqxApi('api.php?route=auth/social'), {
@@ -3824,10 +3834,15 @@ async function confirmDeleteAccount() {
     }
     closeDeleteAccountModal();
     localStorage.removeItem('samurai_user');
+    localStorage.removeItem('samurai_biometric_user');
     sessionStorage.removeItem('samurai_user');
     localStorage.removeItem('hqx_active_tab');
     sessionStorage.removeItem('hqx_active_tab');
     sessionStorage.removeItem('hqx_active_overlay');
+    const userInput = document.getElementById('loginUsername');
+    const passInput = document.getElementById('loginPassword');
+    if (userInput) userInput.value = '';
+    if (passInput) passInput.value = '';
     currentUser = null;
     if (window.location.hash) {
       try { history.replaceState(null, '', `${window.location.pathname}${window.location.search}`); } catch (_) {}
@@ -3904,6 +3919,10 @@ function handleLogout() {
   localStorage.removeItem('samurai_user');
   sessionStorage.removeItem('samurai_user');
   currentUser = null;
+  const userInput = document.getElementById('loginUsername');
+  const passInput = document.getElementById('loginPassword');
+  if (userInput) userInput.value = '';
+  if (passInput) passInput.value = '';
 
   const loginScreen = document.getElementById('loginScreen');
   if (loginScreen) {
