@@ -567,7 +567,7 @@ async function checkInDailyStreak() {
     return;
   }
   try {
-    const res = await fetch('api.php?route=stats/check-in', {
+    const res = await fetch(hqxApi('api.php?route=stats/check-in'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: currentUser?.id || null, email: currentUser?.email || null })
@@ -575,6 +575,7 @@ async function checkInDailyStreak() {
     if (!res.ok) return;
     const data = await res.json();
     if (data.stats) {
+      if (typeof window.hqxTriggerHaptic === 'function') window.hqxTriggerHaptic('success');
       if (currentUser) {
         currentUser.stats = data.stats;
         if (localStorage.getItem('samurai_user') !== null) {
@@ -1275,6 +1276,9 @@ function parseExerciseDefaultReps(exercise) {
 function playCountdownTone(level = 1) {
   const freqMap = { 3: 523.25, 2: 659.25, 1: 783.99, 0: 1046.5 };
   playBeep(freqMap[level] || 660, level === 0 ? 0.35 : 0.14);
+  if (typeof window.hqxTriggerHaptic === 'function') {
+    window.hqxTriggerHaptic(level === 0 ? 'medium' : 'light');
+  }
 }
 
 function playVictoryChord() {
@@ -1499,8 +1503,9 @@ function startLoopingVideo(videoEl, src, shouldAutoplay = true, posterUrl = '') 
     });
   }
 
+  const resolvedSrc = typeof window.hqxResolveMediaUrl === 'function' ? window.hqxResolveMediaUrl(src) : src;
   videoEl.pause();
-  videoEl.src = src;
+  videoEl.src = resolvedSrc;
   videoEl.load();
   videoEl.style.display = 'block';
   if (shouldAutoplay) {
@@ -1796,7 +1801,7 @@ function recordCurrentSetPerformance(exercise) {
 
   // Background best-effort set sync for signed-in users
   if (!isGuestUser()) {
-    fetch('api.php?route=stats/log-set', {
+    fetch(hqxApi('api.php?route=stats/log-set'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1824,6 +1829,9 @@ function completeCurrentSet(opts = {}) {
   const { isNewPr } = recordCurrentSetPerformance(exercise);
 
   playCountdownTone(0);
+  if (typeof window.hqxTriggerHaptic === 'function') {
+    window.hqxTriggerHaptic(isNewPr ? 'success' : 'medium');
+  }
   if (isNewPr) {
     showToast('🏆 New Personal Best Logged!');
   } else if (!opts.fromTimer) {
@@ -2025,7 +2033,7 @@ async function completeWorkoutSession() {
 
   if (!isGuestUser()) {
     try {
-      const res = await fetch('api.php?route=stats/complete-workout', {
+      const res = await fetch(hqxApi('api.php?route=stats/complete-workout'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2570,7 +2578,7 @@ async function handleMobileLogin(event) {
   }
 
   try {
-    const res = await fetch('api.php?route=auth/login', {
+    const res = await fetch(hqxApi('api.php?route=auth/login'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
@@ -2608,7 +2616,7 @@ async function handleBiometricLogin() {
   } catch (_) { }
 
   try {
-    const res = await fetch('api.php?route=auth/social', {
+    const res = await fetch(hqxApi('api.php?route=auth/social'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ provider: 'Email', email: targetEmail, name: targetName })
@@ -2673,7 +2681,7 @@ async function syncUserToBackend(user) {
       notifPrefs: user.notifPrefs || getNotifPrefs(),
       updatedAt: new Date().toISOString()
     };
-    const res = await fetch(url, {
+    const res = await fetch(hqxApi(url), {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -3722,7 +3730,7 @@ async function handleSocialLogin(provider) {
   if (savedWrap) {
     let users = Array.isArray(APP_DATA.users) ? APP_DATA.users : [];
     try {
-      const r = await fetch('api.php?route=users', { cache: 'no-store' });
+      const r = await fetch(hqxApi('api.php?route=users'), { cache: 'no-store' });
       if (r.ok) users = await r.json();
     } catch (_) { }
     const matched = users.filter(u => u.provider === activeSocialProvider && u.email);
@@ -3753,7 +3761,7 @@ async function submitSocialAuth(event) {
 
 async function authenticateSocialAccount(provider, email, name) {
   try {
-    const res = await fetch('api.php?route=auth/social', {
+    const res = await fetch(hqxApi('api.php?route=auth/social'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ provider, email, name })
@@ -3773,6 +3781,122 @@ async function authenticateSocialAccount(provider, email, name) {
   } catch (_) {
     showToast(`⚠️ Could not connect to ${provider} sign-in`);
   }
+}
+
+function hqxApi(urlOrPath) {
+  return typeof window.hqxResolveApiUrl === 'function' ? window.hqxResolveApiUrl(urlOrPath) : urlOrPath;
+}
+
+function openPrivacyPolicy() {
+  window.location.href = 'privacy.html';
+}
+
+function openDeleteAccountConfirm() {
+  closeProfileModal();
+  document.getElementById('deleteAccountModal')?.classList.add('open');
+}
+
+function closeDeleteAccountModal() {
+  document.getElementById('deleteAccountModal')?.classList.remove('open');
+}
+
+async function confirmDeleteAccount() {
+  const btn = document.getElementById('confirmDeleteAccountBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Deleting...';
+  }
+  try {
+    if (currentUser && !isGuestUser()) {
+      const res = await fetch(hqxApi('api.php?route=auth/delete-account'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.id || null,
+          email: currentUser.email || ''
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(`⚠️ ${err.error || 'Could not delete account right now'}`);
+        return;
+      }
+    }
+    closeDeleteAccountModal();
+    localStorage.removeItem('samurai_user');
+    sessionStorage.removeItem('samurai_user');
+    localStorage.removeItem('hqx_active_tab');
+    sessionStorage.removeItem('hqx_active_tab');
+    sessionStorage.removeItem('hqx_active_overlay');
+    currentUser = null;
+    if (window.location.hash) {
+      try { history.replaceState(null, '', `${window.location.pathname}${window.location.search}`); } catch (_) {}
+    }
+    if (typeof window.hqxTriggerHaptic === 'function') window.hqxTriggerHaptic('warning');
+    const loginScreen = document.getElementById('loginScreen');
+    if (loginScreen) loginScreen.classList.remove('hidden');
+    showToast('Account permanently deleted');
+  } catch (_) {
+    showToast('⚠️ Network error while deleting account');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Delete Permanently';
+    }
+  }
+}
+
+function handleNativeBackButton() {
+  if (document.getElementById('deleteAccountModal')?.classList.contains('open')) {
+    closeDeleteAccountModal();
+    return true;
+  }
+  if (document.getElementById('aiCoachModal')?.classList.contains('open')) {
+    closeAiCoach();
+    return true;
+  }
+  if (document.getElementById('socialAuthModal')?.classList.contains('open')) {
+    closeSocialAuthModal();
+    return true;
+  }
+  if (document.getElementById('profileModal')?.classList.contains('open')) {
+    closeProfileModal();
+    return true;
+  }
+  if (document.getElementById('notifCenterModal')?.classList.contains('open')) {
+    closeNotificationCenter();
+    return true;
+  }
+  if (document.getElementById('guestGateModal')?.classList.contains('open')) {
+    closeGuestGateModal();
+    return true;
+  }
+  if (document.getElementById('workoutPlayer')?.classList.contains('active')) {
+    closeWorkoutPlayer();
+    return true;
+  }
+  if (document.getElementById('workoutDetailModal')?.classList.contains('open')) {
+    closeWorkoutDetail();
+    return true;
+  }
+  if (document.getElementById('exerciseDetailModal')?.classList.contains('open')) {
+    closeExerciseDetail();
+    return true;
+  }
+  if (document.getElementById('recipeDetailModal')?.classList.contains('open')) {
+    closeRecipeDetail();
+    return true;
+  }
+  if (document.getElementById('postDetailModal')?.classList.contains('open')) {
+    closePostDetail();
+    return true;
+  }
+  const activeTab = document.querySelector('.tab-page.active')?.id || '';
+  if (activeTab && activeTab !== 'tab-home') {
+    switchTab('home');
+    return true;
+  }
+  return false;
 }
 
 function handleLogout() {
@@ -3801,7 +3925,7 @@ async function handleForgotSubmit(event) {
     return;
   }
   try {
-    const res = await fetch('api.php?route=auth/forgot', {
+    const res = await fetch(hqxApi('api.php?route=auth/forgot'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, newPassword })
@@ -3914,7 +4038,7 @@ async function handleMobileSignUp(event) {
   }
 
   try {
-    const res = await fetch('api.php?route=auth/signup', {
+    const res = await fetch(hqxApi('api.php?route=auth/signup'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, goal, password })
@@ -4328,7 +4452,7 @@ function updateUserUI(user) {
 // Sync live data from Web Admin API (always bypass Safari/proxy cache)
 async function syncFromBackend() {
   try {
-    const res = await fetch(`api.php?route=data&_=${Date.now()}`, {
+    const res = await fetch(hqxApi(`api.php?route=data&_=${Date.now()}`), {
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
     });
@@ -4403,6 +4527,9 @@ function applyFreshSessionCacheSweep() {
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
   applyFreshSessionCacheSweep();
+  if (typeof window.hqxInitNativeShell === 'function') {
+    window.hqxInitNativeShell({ onBackPressed: handleNativeBackButton });
+  }
   updateClock();
   setInterval(updateClock, 1000);
 
@@ -4567,7 +4694,7 @@ async function sendAiCoachMessage(event) {
 
   if (sendBtn) sendBtn.disabled = true;
   try {
-    const res = await fetch('api.php?route=ai/chat', {
+    const res = await fetch(hqxApi('api.php?route=ai/chat'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -4,7 +4,8 @@
   "description": "Happiness Samurai Mobile App Simulator and Backend API",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "mobile:build": "node scripts/build-mobile.js && npx cap sync"
   },
   "keywords": [
     "mobile-app",
@@ -14,5 +15,17 @@
     "ikigai"
   ],
   "author": "Happiness Samurai",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/ios": "^9.1.1"
+  }
 }

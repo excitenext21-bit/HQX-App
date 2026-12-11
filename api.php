@@ -415,6 +415,45 @@ if ($route === 'auth/forgot' && $method === 'POST') {
     sendJson(404, ['ok' => false, 'error' => 'No account found with that email address.']);
 }
 
+// POST /api/auth/delete-account
+if ($route === 'auth/delete-account' && $method === 'POST') {
+    $body = readJsonBody();
+    $userId = isset($body['userId']) && trim((string)$body['userId']) !== '' ? trim((string)$body['userId']) : '';
+    $email = strtolower(trim($body['email'] ?? ''));
+    if ($userId === '' && $email === '') {
+        sendJson(400, ['ok' => false, 'error' => 'Missing account identifier.']);
+    }
+    $db = readDb();
+    $users = isset($db['users']) && is_array($db['users']) ? $db['users'] : [];
+    $foundIdx = -1;
+    foreach ($users as $idx => $u) {
+        $uId = isset($u['id']) ? (string)$u['id'] : '';
+        $uEmail = strtolower(trim($u['email'] ?? ''));
+        if ($userId !== '' && $uId === $userId) {
+            if ($email === '' || $uEmail === '' || $uEmail === $email) {
+                $foundIdx = $idx;
+                break;
+            }
+        } elseif ($email !== '' && $uEmail === $email) {
+            $foundIdx = $idx;
+            break;
+        }
+    }
+    if ($foundIdx === -1) {
+        sendJson(200, ['ok' => true, 'deleted' => false, 'localOnly' => true, 'message' => 'Account cleared from device.']);
+    }
+    $removed = $users[$foundIdx];
+    array_splice($users, $foundIdx, 1);
+    $db['users'] = array_values($users);
+    writeDb($db);
+    sendJson(200, [
+        'ok' => true,
+        'deleted' => true,
+        'deletedUserId' => $removed['id'] ?? $userId,
+        'message' => 'Account and associated stats permanently deleted.'
+    ]);
+}
+
 // POST /api/stats/complete-workout
 if ($route === 'stats/complete-workout' && $method === 'POST') {
     $body = readJsonBody();

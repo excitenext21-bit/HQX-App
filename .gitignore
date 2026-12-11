@@ -10,3 +10,13 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+
+# Native build intermediates & Capacitor web staging output (rebuild via `npm run mobile:build`)
+www/
+android/.gradle/
+android/app/build/
+android/build/
+android/captures/
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/

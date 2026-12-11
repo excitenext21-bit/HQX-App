@@ -499,6 +499,41 @@ async function handleApi(req, res, pathname) {
     }
   }
 
+  // POST /api/auth/delete-account
+  if (pathname === '/api/auth/delete-account' && req.method === 'POST') {
+    try {
+      const body = await readRequestBody(req);
+      const userId = body.userId !== undefined && body.userId !== null && String(body.userId).trim() !== ''
+        ? String(body.userId).trim()
+        : '';
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!userId && !email) {
+        return sendJson(res, 400, { ok: false, error: 'Missing account identifier.' });
+      }
+      const db = readDb();
+      const idx = (db.users || []).findIndex(u => {
+        if (userId && String(u.id) === userId) {
+          const uEmail = String(u.email || '').trim().toLowerCase();
+          return !email || !uEmail || uEmail === email;
+        }
+        return Boolean(email && String(u.email || '').trim().toLowerCase() === email);
+      });
+      if (idx === -1) {
+        return sendJson(res, 200, { ok: true, deleted: false, localOnly: true, message: 'Account cleared from device.' });
+      }
+      const [removed] = db.users.splice(idx, 1);
+      writeDb(db);
+      return sendJson(res, 200, {
+        ok: true,
+        deleted: true,
+        deletedUserId: removed ? removed.id : userId,
+        message: 'Account and associated stats permanently deleted.'
+      });
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, error: err.message });
+    }
+  }
+
   // POST /api/admin/login
   if (pathname === '/api/admin/login' && req.method === 'POST') {
     try {
