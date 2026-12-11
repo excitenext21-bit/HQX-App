@@ -6,7 +6,8 @@
     "androidScheme": "https",
     "iosScheme": "capacitor",
     "allowNavigation": [
-      "powderblue-chamois-347368.hostingersite.com",
+      "happinesssamurai.com",
+      "*.happinesssamurai.com",
       "*.hostingersite.com"
     ]
   },

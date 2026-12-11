@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  const DEFAULT_LIVE_BASE_URL = 'https://powderblue-chamois-347368.hostingersite.com/hqx-app/';
+  const DEFAULT_LIVE_BASE_URL = 'https://happinesssamurai.com/hqx-app/';
 
   function normalizeBaseUrl(url) {
     const raw = String(url || '').trim();
