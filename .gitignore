@@ -5,9 +5,10 @@ HQX-App-Hostinger/
 # Unused legacy 3D GLB assets replaced by HD exercise demo videos
 assets/models/
 
-# Dependencies, IDE metadata, OS clutter & logs
+# Dependencies, IDE metadata, store marketing exports, OS clutter & logs
 node_modules/
 .idea/
+store-assets/
 .DS_Store
 Thumbs.db
 *.log
