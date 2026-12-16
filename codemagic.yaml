@@ -14,10 +14,11 @@ workflows:
         XCODE_SCHEME: "App"
         APP_STORE_APPLE_ID: "1634153039"
       xcode: latest
-      node: 22
+      node: 24
     scripts:
       - name: Install Node dependencies and sync Capacitor iOS
         script: |
+          node -v
           npm install
           node scripts/build-mobile.js
           npx cap sync ios
@@ -26,8 +27,11 @@ workflows:
           xcode-project use-profiles --project "$CM_BUILD_DIR/$XCODE_PROJECT"
       - name: Ensure strictly increasing iOS build number
         script: |
-          LATEST_BUILD=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 99)
+          RAW_BUILD=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || true)
+          LATEST_BUILD=$(echo "$RAW_BUILD" | grep -E '^[0-9]+$' | tail -n 1 || true)
+          LATEST_BUILD=${LATEST_BUILD:-99}
           NEXT_BUILD=$(( LATEST_BUILD >= 100 ? LATEST_BUILD + 1 : 100 ))
+          echo "Using iOS build number: $NEXT_BUILD"
           cd "$CM_BUILD_DIR/ios/App"
           agvtool new-version -all "$NEXT_BUILD"
       - name: Build signed IPA for App Store Connect
