@@ -21,6 +21,47 @@ function safeStorageRemove(store, key) {
   try { store.removeItem(key); } catch (_) { }
 }
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str).replace(/`/g, '&#96;');
+}
+
+function persistCurrentUserSession(user) {
+  if (!user) return;
+  const serialized = JSON.stringify(user);
+  if (safeStorageGet(localStorage, 'samurai_user') !== null) {
+    safeStorageSet(localStorage, 'samurai_user', serialized);
+  } else if (safeStorageGet(sessionStorage, 'samurai_user') !== null) {
+    safeStorageSet(sessionStorage, 'samurai_user', serialized);
+  } else {
+    safeStorageSet(localStorage, 'samurai_user', serialized);
+  }
+}
+
+function notifyAdminSync() {
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel('hqx_sync');
+      ch.postMessage({ type: 'db_updated', at: Date.now() });
+      ch.close();
+    }
+  } catch (_) { }
+}
+
+function getWorkoutValidExercises(workout) {
+  const exercises = Array.isArray(APP_DATA.exercises) ? APP_DATA.exercises : [];
+  const ids = Array.isArray(workout?.exerciseIds) ? workout.exerciseIds : [];
+  return ids.map(id => exercises.find(e => e.id === id)).filter(Boolean);
+}
+
 function unlockSafariMedia() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -578,18 +619,12 @@ async function checkInDailyStreak() {
       if (typeof window.hqxTriggerHaptic === 'function') window.hqxTriggerHaptic('success');
       if (currentUser) {
         currentUser.stats = data.stats;
-        if (localStorage.getItem('samurai_user') !== null) {
-          localStorage.setItem('samurai_user', JSON.stringify(currentUser));
-        } else if (sessionStorage.getItem('samurai_user') !== null) {
-          sessionStorage.setItem('samurai_user', JSON.stringify(currentUser));
-        }
+        persistCurrentUserSession(currentUser);
       } else {
         APP_DATA.stats = data.stats;
       }
       renderHomeStatsAndStreak();
-      if (typeof BroadcastChannel !== 'undefined') {
-        new BroadcastChannel('hqx_sync').postMessage({ type: 'db_updated', at: Date.now() });
-      }
+      notifyAdminSync();
       showToast(data.streakIncremented
         ? `🔥 Streak extended to ${data.stats.streakDays} day${data.stats.streakDays === 1 ? '' : 's'}!`
         : '✅ Today is already logged in your Samurai streak!');
@@ -603,11 +638,9 @@ async function checkInDailyStreak() {
 function renderHomeScreen() {
   renderHomeStatsAndStreak();
   // Render Daily Quote
-  const quote = APP_DATA.quotes[0];
+  const quote = Array.isArray(APP_DATA.quotes) ? APP_DATA.quotes[0] : null;
   const quoteContainer = document.getElementById('homeQuote');
   if (quoteContainer && quote) {
-    const safeQuote = quote.quote.replace(/'/g, "\\'");
-
     const dotColsHtml = Array.from({ length: DOT_WAVE_COLS }, (_, c) => {
       const activeRows = DOT_BASE_PROFILE[c] || 1;
       const dots = Array.from({ length: DOT_WAVE_ROWS }, (__, r) => {
@@ -621,23 +654,23 @@ function renderHomeScreen() {
       <div class="quote-card quote-player-card" id="homeQuoteCard">
         <div class="quote-player-content">
           <div class="quote-badge">⚡ Daily Samurai Ikigai</div>
-          <p class="quote-player-title">"${quote.quote}"</p>
+          <p class="quote-player-title">"${escapeHtml(quote.quote)}"</p>
 
-          <div class="quote-dot-matrix" id="quoteDotMatrix" onclick="speakQuote('${safeQuote}')" title="Tap to play audio">
+          <div class="quote-dot-matrix" id="quoteDotMatrix" onclick="speakQuoteById(${Number(quote.id)})" title="Tap to play audio">
             ${dotColsHtml}
           </div>
 
           <div class="quote-player-mid">
             <div class="quote-author-badge">
-              <img src="assets/author.jpg" alt="${quote.author}" class="quote-author-avatar" onerror="this.src='assets/manny.jpg'">
-              <div class="quote-author-line">— ${quote.author}</div>
+              <img src="assets/author.jpg" alt="${escapeAttr(quote.author)}" class="quote-author-avatar" onerror="this.src='assets/manny.jpg'">
+              <div class="quote-author-line">— ${escapeHtml(quote.author)}</div>
             </div>
 
             <div class="quote-player-actions">
-              <button type="button" class="quote-copy-mini" onclick="copyQuote('${safeQuote}')" title="Copy Quote" aria-label="Copy Quote">
+              <button type="button" class="quote-copy-mini" onclick="copyQuoteById(${Number(quote.id)})" title="Copy Quote" aria-label="Copy Quote">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
               </button>
-              <button type="button" class="quote-play-circle" onclick="speakQuote('${safeQuote}')" title="Listen" aria-label="Play quote audio">
+              <button type="button" class="quote-play-circle" onclick="speakQuoteById(${Number(quote.id)})" title="Listen" aria-label="Play quote audio">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 19 12 7 20 7 4"/></svg>
               </button>
             </div>
@@ -645,41 +678,46 @@ function renderHomeScreen() {
         </div>
       </div>
     `;
+  } else if (quoteContainer) {
+    quoteContainer.innerHTML = '';
   }
 
   // Render Featured Workouts (duplicated for seamless right-to-left auto-scroll)
   const featuredContainer = document.getElementById('featuredWorkoutsList');
   if (featuredContainer) {
-    const items = APP_DATA.workouts.slice(0, 5);
-    const cardsHtml = [...items, ...items].map(workout => `
-      <div class="routine-hero-card" onclick="if(!this.closest('#featuredWorkoutsList')?.dataset.dragged) openWorkout(${workout.id})">
-        <img class="routine-hero-bg" src="${getWorkoutHeroImage(workout)}" alt="${workout.title}" draggable="false" style="object-position: ${getWorkoutCardFocus(workout)};" onerror="this.src='images/${workout.image}'">
+    const items = (Array.isArray(APP_DATA.workouts) ? APP_DATA.workouts : []).slice(0, 5);
+    const cardsHtml = [...items, ...items].map(workout => {
+      const exCount = getWorkoutValidExercises(workout).length;
+      return `
+      <div class="routine-hero-card" onclick="if(!this.closest('#featuredWorkoutsList')?.dataset.dragged) openWorkout(${Number(workout.id)})">
+        <img class="routine-hero-bg" src="${escapeAttr(getWorkoutHeroImage(workout))}" alt="${escapeAttr(workout.title)}" draggable="false" style="object-position: ${getWorkoutCardFocus(workout)};" onerror="this.src='images/${escapeAttr(workout.image)}'">
         <div class="routine-hero-scrim" aria-hidden="true"></div>
         <div class="routine-hero-top">
-          <span class="routine-goal-pill">${workout.goal}</span>
+          <span class="routine-goal-pill">${escapeHtml(workout.goal)}</span>
         </div>
         <div class="routine-hero-meta">
           <span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            ${workout.duration}
+            ${escapeHtml(workout.duration)}
           </span>
           <span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-            ${workout.calories}
+            ${escapeHtml(workout.calories)}
           </span>
           <span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3.5 9v6"/><path d="M20.5 9v6"/><path d="M6.5 12h11"/></svg>
-            ${workout.exerciseIds.length} Exercises
+            ${exCount} Exercises
           </span>
         </div>
         <div class="routine-hero-bottom">
-          <h3 class="routine-hero-title">${workout.title}</h3>
+          <h3 class="routine-hero-title">${escapeHtml(workout.title)}</h3>
           <span class="routine-arrow-btn" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
           </span>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
     featuredContainer.innerHTML = cardsHtml;
     enableHorizontalDrag(featuredContainer);
   }
@@ -777,18 +815,18 @@ function renderWorkoutsScreen(filterGoal = lastWorkoutGoal) {
     : APP_DATA.workouts.filter(w => w.goal === filterGoal);
 
   if (filtered.length === 0) {
-    container.innerHTML = `<div class="exercise-empty-state">No routines found for "${filterGoal}"</div>`;
+    container.innerHTML = `<div class="exercise-empty-state">No routines found for "${escapeHtml(filterGoal)}"</div>`;
     return;
   }
 
   if (workoutsViewMode === 'list') {
     container.innerHTML = `<div class="recipes-list-view">${filtered.map(workout => `
-      <div class="recipe-row-card" onclick="openWorkout(${workout.id})">
-        <img class="recipe-row-thumb" src="${getWorkoutHeroImage(workout)}" alt="${workout.title}" style="object-position: ${getWorkoutCardFocus(workout)};" onerror="this.src='images/${workout.image}'">
+      <div class="recipe-row-card" onclick="openWorkout(${Number(workout.id)})">
+        <img class="recipe-row-thumb" src="${escapeAttr(getWorkoutHeroImage(workout))}" alt="${escapeAttr(workout.title)}" style="object-position: ${getWorkoutCardFocus(workout)};" onerror="this.src='images/${escapeAttr(workout.image)}'">
         <div class="recipe-row-body">
-          <span class="recipe-row-cat">${workout.goal}</span>
-          <div class="recipe-row-title">${workout.title}</div>
-          <div class="recipe-row-meta">${workout.duration} &bull; ${workout.calories} &bull; ${workout.exerciseIds.length} Exercises</div>
+          <span class="recipe-row-cat">${escapeHtml(workout.goal)}</span>
+          <div class="recipe-row-title">${escapeHtml(workout.title)}</div>
+          <div class="recipe-row-meta">${escapeHtml(workout.duration)} &bull; ${escapeHtml(workout.calories)} &bull; ${getWorkoutValidExercises(workout).length} Exercises</div>
         </div>
         <span class="recipe-row-arrow" aria-hidden="true">&#8250;</span>
       </div>
@@ -797,14 +835,14 @@ function renderWorkoutsScreen(filterGoal = lastWorkoutGoal) {
   }
 
   container.innerHTML = `<div class="recipes-grid-view">${filtered.map(workout => `
-    <div class="recipe-thumb-card" onclick="openWorkout(${workout.id})">
+    <div class="recipe-thumb-card" onclick="openWorkout(${Number(workout.id)})">
       <div class="recipe-thumb-media">
-        <img src="${getWorkoutHeroImage(workout)}" alt="${workout.title}" style="object-position: ${getWorkoutCardFocus(workout)};" onerror="this.src='images/${workout.image}'">
-        <span class="recipe-thumb-badge">${workout.goal}</span>
+        <img src="${escapeAttr(getWorkoutHeroImage(workout))}" alt="${escapeAttr(workout.title)}" style="object-position: ${getWorkoutCardFocus(workout)};" onerror="this.src='images/${escapeAttr(workout.image)}'">
+        <span class="recipe-thumb-badge">${escapeHtml(workout.goal)}</span>
       </div>
       <div class="recipe-thumb-info">
-        <div class="recipe-thumb-title">${workout.title}</div>
-        <div class="recipe-thumb-meta">${workout.duration} &bull; ${workout.calories}</div>
+        <div class="recipe-thumb-title">${escapeHtml(workout.title)}</div>
+        <div class="recipe-thumb-meta">${escapeHtml(workout.duration)} &bull; ${escapeHtml(workout.calories)}</div>
       </div>
     </div>
   `).join('')}</div>`;
@@ -839,18 +877,18 @@ function renderExercisesScreen(filterBodypart = lastExerciseBodypart, searchQuer
   }
 
   if (list.length === 0) {
-    container.innerHTML = `<div class="exercise-empty-state">No exercises found matching "${searchQuery}"</div>`;
+    container.innerHTML = `<div class="exercise-empty-state">No exercises found matching "${escapeHtml(searchQuery)}"</div>`;
     return;
   }
 
   if (exercisesViewMode === 'list') {
     container.innerHTML = `<div class="recipes-list-view">${list.map(exercise => `
-      <div class="recipe-row-card" onclick="openExerciseDetail(${exercise.id})">
-        <img class="recipe-row-thumb exercise-thumb-img" src="${getExerciseHeroImage(exercise)}" alt="${exercise.title}" style="object-position:${getExerciseImageFocus(exercise)};" onerror="this.src='images/${exercise.image}'">
+      <div class="recipe-row-card" onclick="openExerciseDetail(${Number(exercise.id)})">
+        <img class="recipe-row-thumb exercise-thumb-img" src="${escapeAttr(getExerciseHeroImage(exercise))}" alt="${escapeAttr(exercise.title)}" style="object-position:${getExerciseImageFocus(exercise)};" onerror="this.src='images/${escapeAttr(exercise.image)}'">
         <div class="recipe-row-body">
-          <span class="recipe-row-cat">${exercise.bodypart}</span>
-          <div class="recipe-row-title">${exercise.title}</div>
-          <div class="recipe-row-meta">${exercise.sets} sets &bull; ${exercise.reps} reps &bull; ${exercise.rest}s rest</div>
+          <span class="recipe-row-cat">${escapeHtml(exercise.bodypart)}</span>
+          <div class="recipe-row-title">${escapeHtml(exercise.title)}</div>
+          <div class="recipe-row-meta">${Number(exercise.sets) || 3} sets &bull; ${escapeHtml(exercise.reps)} reps &bull; ${Number(exercise.rest) || 45}s rest</div>
         </div>
         <span class="recipe-row-arrow" aria-hidden="true">&#8250;</span>
       </div>
@@ -859,14 +897,14 @@ function renderExercisesScreen(filterBodypart = lastExerciseBodypart, searchQuer
   }
 
   container.innerHTML = `<div class="recipes-grid-view">${list.map(exercise => `
-    <div class="recipe-thumb-card" onclick="openExerciseDetail(${exercise.id})">
+    <div class="recipe-thumb-card" onclick="openExerciseDetail(${Number(exercise.id)})">
       <div class="recipe-thumb-media">
-        <img class="exercise-thumb-img" src="${getExerciseHeroImage(exercise)}" alt="${exercise.title}" style="object-position:${getExerciseImageFocus(exercise)};" onerror="this.src='images/${exercise.image}'">
-        <span class="recipe-thumb-badge">${exercise.bodypart}</span>
+        <img class="exercise-thumb-img" src="${escapeAttr(getExerciseHeroImage(exercise))}" alt="${escapeAttr(exercise.title)}" style="object-position:${getExerciseImageFocus(exercise)};" onerror="this.src='images/${escapeAttr(exercise.image)}'">
+        <span class="recipe-thumb-badge">${escapeHtml(exercise.bodypart)}</span>
       </div>
       <div class="recipe-thumb-info">
-        <div class="recipe-thumb-title">${exercise.title}</div>
-        <div class="recipe-thumb-meta">${exercise.sets} sets &bull; ${exercise.reps} reps</div>
+        <div class="recipe-thumb-title">${escapeHtml(exercise.title)}</div>
+        <div class="recipe-thumb-meta">${Number(exercise.sets) || 3} sets &bull; ${escapeHtml(exercise.reps)} reps</div>
       </div>
     </div>
   `).join('')}</div>`;
@@ -892,12 +930,12 @@ function renderRecipesScreen() {
     container.innerHTML = `
       <div class="recipes-list-view">
         ${recipes.map(recipe => `
-          <div class="recipe-row-card" onclick="openRecipeDetail(${recipe.id})">
-            <img class="recipe-row-thumb" src="images/${recipe.image}" alt="${recipe.title}" onerror="this.src='images/hero-1.jpg'">
+          <div class="recipe-row-card" onclick="openRecipeDetail(${Number(recipe.id)})">
+            <img class="recipe-row-thumb" src="images/${escapeAttr(recipe.image)}" alt="${escapeAttr(recipe.title)}" onerror="this.src='images/hero-1.jpg'">
             <div class="recipe-row-body">
-              <span class="recipe-row-cat">${recipe.category}</span>
-              <div class="recipe-row-title">${recipe.title}</div>
-              <div class="recipe-row-meta">${recipe.calories} · ${recipe.time} · ${recipe.servings} Servings</div>
+              <span class="recipe-row-cat">${escapeHtml(recipe.category)}</span>
+              <div class="recipe-row-title">${escapeHtml(recipe.title)}</div>
+              <div class="recipe-row-meta">${escapeHtml(recipe.calories)} · ${escapeHtml(recipe.time)} · ${Number(recipe.servings) || 1} Servings</div>
             </div>
             <span class="recipe-row-arrow" aria-hidden="true">›</span>
           </div>
@@ -910,17 +948,17 @@ function renderRecipesScreen() {
   container.innerHTML = `
     <div class="recipes-grid-view">
       ${recipes.map(recipe => `
-        <div class="recipe-thumb-card" onclick="openRecipeDetail(${recipe.id})">
+        <div class="recipe-thumb-card" onclick="openRecipeDetail(${Number(recipe.id)})">
           <div class="recipe-thumb-media">
-            <img src="images/${recipe.image}" alt="${recipe.title}" onerror="this.src='images/hero-1.jpg'">
-            <span class="recipe-thumb-badge">${recipe.category}</span>
+            <img src="images/${escapeAttr(recipe.image)}" alt="${escapeAttr(recipe.title)}" onerror="this.src='images/hero-1.jpg'">
+            <span class="recipe-thumb-badge">${escapeHtml(recipe.category)}</span>
           </div>
           <div class="recipe-thumb-info">
-            <div class="recipe-thumb-title">${recipe.title}</div>
+            <div class="recipe-thumb-title">${escapeHtml(recipe.title)}</div>
             <div class="recipe-thumb-meta">
-              <span>${recipe.calories}</span>
+              <span>${escapeHtml(recipe.calories)}</span>
               <span>·</span>
-              <span>${recipe.time}</span>
+              <span>${escapeHtml(recipe.time)}</span>
             </div>
           </div>
         </div>
@@ -950,48 +988,49 @@ function renderQuotesScreen() {
 
   const featured = quotes.find(q => q.id === selectedWisdomQuoteId) || quotes[0];
   const rest = quotes.filter(q => q.id !== featured.id);
-  const safeFeatured = String(featured.quote || '').replace(/'/g, "\\'");
   const waveHeights = [6, 12, 18, 9, 22, 15, 10, 20, 24, 14, 8, 19, 13, 21, 16, 9, 17, 11, 20, 14, 8, 12];
   const waveBarsHtml = waveHeights.map(h => `<span class="wisdom-wave-bar" style="height:${h}px"></span>`).join('');
 
   const restHtml = rest.map((q, idx) => {
+    const qId = Number(q.id);
     return `
-      <div class="wisdom-feed-row" data-quote-id="${q.id}" onclick="selectWisdomQuote(${q.id})" style="cursor:pointer;">
-        <button type="button" class="wisdom-feed-icon ${idx === 0 ? 'is-accent' : ''}" onclick="event.stopPropagation(); speakQuoteById(${q.id})" title="Listen" aria-label="Listen">
+      <div class="wisdom-feed-row" data-quote-id="${qId}" onclick="selectWisdomQuote(${qId})" style="cursor:pointer;">
+        <button type="button" class="wisdom-feed-icon ${idx === 0 ? 'is-accent' : ''}" onclick="event.stopPropagation(); speakQuoteById(${qId})" title="Listen" aria-label="Listen">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 19 12 7 20 7 4"/></svg>
         </button>
         <div class="wisdom-feed-body">
-          <div class="wisdom-feed-quote">"${q.quote}"</div>
-          <div class="wisdom-feed-meta">${q.book || 'Happiness Samurai'}</div>
+          <div class="wisdom-feed-quote">"${escapeHtml(q.quote)}"</div>
+          <div class="wisdom-feed-meta">${escapeHtml(q.book || 'Happiness Samurai')}</div>
         </div>
-        <button type="button" class="wisdom-feed-copy" onclick="event.stopPropagation(); copyQuoteById(${q.id})" title="Copy" aria-label="Copy">
+        <button type="button" class="wisdom-feed-copy" onclick="event.stopPropagation(); copyQuoteById(${qId})" title="Copy" aria-label="Copy">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         </button>
       </div>
     `;
   }).join('');
 
+  const featuredId = Number(featured.id);
   container.innerHTML = `
     <div class="wisdom-hero-yellow">
       <div class="wisdom-hero-top">
         <div class="wisdom-hero-author">
-          <img src="assets/author.jpg" alt="${featured.author}" onerror="this.src='assets/manny.jpg'">
+          <img src="assets/author.jpg" alt="${escapeAttr(featured.author)}" onerror="this.src='assets/manny.jpg'">
           <div>
-            <strong>${featured.author || 'Manny Anchan'}</strong>
-            <span>${featured.book || 'Happiness Samurai'}</span>
+            <strong>${escapeHtml(featured.author || 'Manny Anchan')}</strong>
+            <span>${escapeHtml(featured.book || 'Happiness Samurai')}</span>
           </div>
         </div>
         <span class="wisdom-hero-pill">⚡ Daily Ikigai</span>
       </div>
 
-      <p class="wisdom-hero-quote">"${featured.quote}"</p>
+      <p class="wisdom-hero-quote">"${escapeHtml(featured.quote)}"</p>
 
       <div class="wisdom-wave-pill">
-        <button type="button" class="wisdom-wave-play" onclick="speakQuoteById(${featured.id})" title="Listen" aria-label="Play audio">
+        <button type="button" class="wisdom-wave-play" onclick="speakQuoteById(${featuredId})" title="Listen" aria-label="Play audio">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 19 12 7 20 7 4"/></svg>
         </button>
-        <div class="wisdom-wave-bars" onclick="speakQuoteById(${featured.id})">${waveBarsHtml}</div>
-        <button type="button" class="wisdom-wave-copy" onclick="copyQuoteById(${featured.id})" title="Copy Quote" aria-label="Copy Quote">
+        <div class="wisdom-wave-bars" onclick="speakQuoteById(${featuredId})">${waveBarsHtml}</div>
+        <button type="button" class="wisdom-wave-copy" onclick="copyQuoteById(${featuredId})" title="Copy Quote" aria-label="Copy Quote">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         </button>
       </div>
@@ -1048,15 +1087,15 @@ function renderPostsScreen() {
   container.innerHTML = `
     <div class="journal-carousel" id="journalCarousel">
       ${posts.map(post => `
-        <article class="journal-story-card" onclick="if(!this.closest('.journal-carousel')?.dataset.dragged) openPostDetail(${post.id})">
-          <img class="journal-story-bg" src="images/${post.image}" alt="${post.title}" draggable="false" onerror="this.src='images/hero-1.jpg'">
+        <article class="journal-story-card" onclick="if(!this.closest('.journal-carousel')?.dataset.dragged) openPostDetail(${Number(post.id)})">
+          <img class="journal-story-bg" src="images/${escapeAttr(post.image)}" alt="${escapeAttr(post.title)}" draggable="false" onerror="this.src='images/hero-1.jpg'">
           <div class="journal-story-scrim" aria-hidden="true"></div>
           <div class="journal-story-top">
-            <span class="journal-story-tag">${post.tag || 'Mindset'}</span>
-            <span class="journal-story-date">${post.date || ''}</span>
+            <span class="journal-story-tag">${escapeHtml(post.tag || 'Mindset')}</span>
+            <span class="journal-story-date">${escapeHtml(post.date || '')}</span>
           </div>
           <div class="journal-story-bottom">
-            <h3 class="journal-story-title">${post.title}</h3>
+            <h3 class="journal-story-title">${escapeHtml(post.title)}</h3>
             <span class="journal-story-cta">Read Article ›</span>
           </div>
         </article>
@@ -1175,30 +1214,31 @@ function openWorkout(workoutId) {
     heroBg.onerror = () => { heroBg.src = `images/${workout.image}`; };
   }
 
-  const exIds = Array.isArray(workout.exerciseIds) ? workout.exerciseIds : [];
-  const exercises = exIds.map(id => APP_DATA.exercises.find(e => e.id === id)).filter(Boolean);
+  const exercises = getWorkoutValidExercises(workout);
 
-  document.getElementById('wdTotalBadge').textContent = `${exercises.length || 4} EXERCISES`;
+  document.getElementById('wdTotalBadge').textContent = `${exercises.length} EXERCISES`;
   document.getElementById('wdTitle').textContent = workout.title;
   document.getElementById('wdSub').textContent = `With Manny Anchan · ${workout.level || 'All Levels'}`;
   document.getElementById('wdTime').textContent = workout.duration || '30 Min';
   document.getElementById('wdCalorie').textContent = String(workout.calories || '250').replace(/\s*kcal/i, '');
-  document.getElementById('wdSets').textContent = exercises[0] ? `${exercises[0].sets}×${exercises.length}` : '3×4';
+  document.getElementById('wdSets').textContent = exercises[0] ? `${exercises[0].sets}×${exercises.length}` : '0×0';
 
   const listEl = document.getElementById('wdExerciseList');
   if (listEl) {
-    listEl.innerHTML = exercises.map(ex => `
-      <button type="button" class="wd-ex-row" onclick="openExerciseDetail(${ex.id})">
+    listEl.innerHTML = exercises.length > 0
+      ? exercises.map(ex => `
+      <button type="button" class="wd-ex-row" onclick="openExerciseDetail(${Number(ex.id)})">
         <div class="wd-ex-thumb-wrap">
-          <img class="wd-ex-thumb" src="${getExerciseHeroImage(ex)}" alt="${ex.title}" style="object-position:${getExerciseImageFocus(ex)};" onerror="this.src='images/${ex.image}'">
+          <img class="wd-ex-thumb" src="${escapeAttr(getExerciseHeroImage(ex))}" alt="${escapeAttr(ex.title)}" style="object-position:${getExerciseImageFocus(ex)};" onerror="this.src='images/${escapeAttr(ex.image)}'">
         </div>
         <div class="wd-ex-info">
-          <div class="wd-ex-name">${ex.title}</div>
-          <div class="wd-ex-meta">${ex.bodypart} · ${ex.rest || 45}s rest</div>
+          <div class="wd-ex-name">${escapeHtml(ex.title)}</div>
+          <div class="wd-ex-meta">${escapeHtml(ex.bodypart)} · ${Number(ex.rest) || 45}s rest</div>
         </div>
-        <span class="wd-ex-pill">${ex.sets}×${ex.reps}</span>
+        <span class="wd-ex-pill">${Number(ex.sets) || 3}×${escapeHtml(ex.reps)}</span>
       </button>
-    `).join('');
+    `).join('')
+      : '<div style="padding:14px 4px;font-size:13px;color:rgba(255,244,234,0.65);">No exercises assigned to this workout yet.</div>';
   }
 
   document.getElementById('wdDetailsDrawer')?.classList.remove('open');
@@ -1333,6 +1373,11 @@ function syncPlayerSoundButtons() {
 
 function startWorkoutFromDetail() {
   if (!currentWorkout) return;
+  const validExercises = getWorkoutValidExercises(currentWorkout);
+  if (validExercises.length === 0) {
+    showToast('⚠️ No exercises assigned to this workout yet');
+    return;
+  }
   closeWorkoutDetail();
   const player = document.getElementById('workoutPlayer');
   if (!player) return;
@@ -1392,7 +1437,8 @@ function renderPlayerSetDots(exercise) {
 
   const doneLabel = document.getElementById('playerCompleteSetLabel');
   if (doneLabel) {
-    const isFinalSet = currentSetIndex >= totalSetsForExercise && currentExerciseIndex >= (currentWorkout?.exerciseIds?.length || 1) - 1;
+    const validCount = Math.max(1, getWorkoutValidExercises(currentWorkout).length);
+    const isFinalSet = currentSetIndex >= totalSetsForExercise && currentExerciseIndex >= validCount - 1;
     doneLabel.textContent = isFinalSet ? 'Finish' : 'Done';
   }
 
@@ -1523,9 +1569,15 @@ function stopLoopingVideo(videoEl) {
 
 function loadCurrentPlayerExercise(preserveSetIndex = false) {
   if (!currentWorkout) return;
+  const validExercises = getWorkoutValidExercises(currentWorkout);
+  if (validExercises.length === 0) {
+    closeWorkoutPlayer();
+    showToast('⚠️ No exercises available for this workout');
+    return;
+  }
+  currentExerciseIndex = Math.max(0, Math.min(validExercises.length - 1, currentExerciseIndex));
   saveActiveOverlay({ type: 'workoutPlayer', workoutId: currentWorkout.id, index: currentExerciseIndex });
-  const exerciseId = currentWorkout.exerciseIds[currentExerciseIndex];
-  const exercise = APP_DATA.exercises.find(e => e.id === exerciseId) || APP_DATA.exercises[0];
+  const exercise = validExercises[currentExerciseIndex];
 
   if (!preserveSetIndex) {
     currentSetIndex = 1;
@@ -1540,7 +1592,7 @@ function loadCurrentPlayerExercise(preserveSetIndex = false) {
 
   document.getElementById('playerTitle').textContent = currentWorkout.title;
   document.getElementById('playerExerciseTitle').textContent = exercise.title;
-  document.getElementById('playerExerciseSub').textContent = `Exercise ${currentExerciseIndex + 1} of ${currentWorkout.exerciseIds.length} · ${exercise.bodypart}`;
+  document.getElementById('playerExerciseSub').textContent = `Exercise ${currentExerciseIndex + 1} of ${validExercises.length} · ${exercise.bodypart}`;
 
   const playerImg = document.getElementById('playerImg');
   const playerVideo = document.getElementById('playerHeroVideo');
@@ -1821,11 +1873,16 @@ function recordCurrentSetPerformance(exercise) {
 
 function completeCurrentSet(opts = {}) {
   if (!currentWorkout) return;
+  const validExercises = getWorkoutValidExercises(currentWorkout);
+  if (validExercises.length === 0) {
+    closeWorkoutPlayer();
+    return;
+  }
   if (!sessionStartTimestamp) sessionStartTimestamp = Date.now();
   pauseTimer();
 
-  const exerciseId = currentWorkout.exerciseIds[currentExerciseIndex];
-  const exercise = APP_DATA.exercises.find(e => e.id === exerciseId) || APP_DATA.exercises[0];
+  currentExerciseIndex = Math.max(0, Math.min(validExercises.length - 1, currentExerciseIndex));
+  const exercise = validExercises[currentExerciseIndex];
   const { isNewPr } = recordCurrentSetPerformance(exercise);
 
   playCountdownTone(0);
@@ -1839,7 +1896,7 @@ function completeCurrentSet(opts = {}) {
   }
 
   const hasMoreSets = currentSetIndex < totalSetsForExercise;
-  const hasMoreExercises = currentExerciseIndex < currentWorkout.exerciseIds.length - 1;
+  const hasMoreExercises = currentExerciseIndex < validExercises.length - 1;
 
   if (!hasMoreSets && !hasMoreExercises) {
     completeWorkoutSession();
@@ -1856,9 +1913,10 @@ function completeCurrentSet(opts = {}) {
 }
 
 function getNextTargetInfo(isExerciseSwitch) {
+  const validExercises = getWorkoutValidExercises(currentWorkout);
   if (isExerciseSwitch) {
-    const nextId = currentWorkout.exerciseIds[currentExerciseIndex + 1];
-    const nextEx = APP_DATA.exercises.find(e => e.id === nextId) || APP_DATA.exercises[0];
+    const nextIdx = Math.min(validExercises.length - 1, currentExerciseIndex + 1);
+    const nextEx = validExercises[nextIdx] || APP_DATA.exercises[0];
     const pr = getExercisePrRecord(nextEx.id);
     const meta = pr && pr.bestWeight > 0
       ? `${nextEx.sets}×${nextEx.reps} · PR: ${pr.bestWeight}kg`
@@ -1872,8 +1930,7 @@ function getNextTargetInfo(isExerciseSwitch) {
       voiceTarget: nextEx.title
     };
   }
-  const exId = currentWorkout.exerciseIds[currentExerciseIndex];
-  const ex = APP_DATA.exercises.find(e => e.id === exId) || APP_DATA.exercises[0];
+  const ex = validExercises[currentExerciseIndex] || APP_DATA.exercises[0];
   const nextSetNum = currentSetIndex + 1;
   return {
     kicker: 'NEXT SET',
@@ -1968,8 +2025,9 @@ function skipRestPhase(autoFromZero = false) {
   restTimerInterval = null;
   document.getElementById('playerRestView')?.classList.remove('active');
 
+  const validCount = Math.max(1, getWorkoutValidExercises(currentWorkout).length);
   if (pendingRestSwitchExercise) {
-    currentExerciseIndex = Math.min((currentWorkout?.exerciseIds?.length || 1) - 1, currentExerciseIndex + 1);
+    currentExerciseIndex = Math.min(validCount - 1, currentExerciseIndex + 1);
     currentSetIndex = 1;
     loadCurrentPlayerExercise(false);
   } else {
@@ -1983,7 +2041,8 @@ function skipRestPhase(autoFromZero = false) {
 function nextExercise() {
   if (!currentWorkout) return;
   hidePlayerPhaseOverlays();
-  if (currentExerciseIndex < currentWorkout.exerciseIds.length - 1) {
+  const validCount = getWorkoutValidExercises(currentWorkout).length;
+  if (currentExerciseIndex < validCount - 1) {
     currentExerciseIndex++;
     currentSetIndex = 1;
     loadCurrentPlayerExercise(false);
@@ -2049,17 +2108,15 @@ async function completeWorkoutSession() {
           email: currentUser?.email || null
         })
       });
-      const data = await res.json();
-      if (data?.stats) {
-        if (currentUser) {
-          currentUser.stats = data.stats;
-          if (localStorage.getItem('samurai_user') !== null) {
-            localStorage.setItem('samurai_user', JSON.stringify(currentUser));
-          } else if (sessionStorage.getItem('samurai_user') !== null) {
-            sessionStorage.setItem('samurai_user', JSON.stringify(currentUser));
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.stats) {
+          if (currentUser) {
+            currentUser.stats = data.stats;
+            persistCurrentUserSession(currentUser);
+          } else {
+            APP_DATA.stats = data.stats;
           }
-        } else {
-          APP_DATA.stats = data.stats;
         }
       }
     } catch (_) { }
@@ -2067,9 +2124,7 @@ async function completeWorkoutSession() {
 
   renderHomeStatsAndStreak();
   if (typeof renderNotificationBadge === 'function') renderNotificationBadge();
-  if (typeof BroadcastChannel !== 'undefined') {
-    new BroadcastChannel('hqx_sync').postMessage({ type: 'db_updated', at: Date.now() });
-  }
+  notifyAdminSync();
 
   showWorkoutCelebrationScreen({
     workoutTitle: currentWorkout.title,
@@ -2369,7 +2424,7 @@ function openExerciseDetail(id) {
   const instWrap = document.getElementById('detailInstructions');
   if (instWrap) {
     const steps = formatConciseStepBullets(exercise.instructions);
-    instWrap.innerHTML = steps.map(s => `<div class="detail-bullet-item"><span class="detail-bullet-dot" aria-hidden="true"></span><span>${s}</span></div>`).join('');
+    instWrap.innerHTML = steps.map(s => `<div class="detail-bullet-item"><span class="detail-bullet-dot" aria-hidden="true"></span><span>${escapeHtml(s)}</span></div>`).join('');
   }
   document.getElementById('detailTips').textContent = exercise.tips;
 
@@ -2415,7 +2470,8 @@ function openRecipeDetail(id) {
   document.getElementById('recipeDetailServings').textContent = `${recipe.servings} Servings`;
 
   const ingList = document.getElementById('recipeDetailIngredients');
-  ingList.innerHTML = recipe.ingredients.map(ing => `<li>${ing}</li>`).join('');
+  const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
+  ingList.innerHTML = ingredients.map(ing => `<li>${escapeHtml(ing)}</li>`).join('');
   document.getElementById('recipeDetailInstructions').textContent = recipe.instructions;
 
   modal.classList.add('active');
@@ -2556,9 +2612,7 @@ function completeAuthSession(user, remember = true) {
   const loginScreen = document.getElementById('loginScreen');
   if (loginScreen) loginScreen.classList.add('hidden');
   switchTab('home');
-  if (typeof BroadcastChannel !== 'undefined') {
-    new BroadcastChannel('hqx_sync').postMessage({ type: 'db_updated', at: Date.now() });
-  }
+  notifyAdminSync();
 }
 
 async function handleMobileLogin(event) {
@@ -2674,7 +2728,7 @@ function getProfileCompletion(user) {
 }
 
 async function syncUserToBackend(user) {
-  if (!user) return user;
+  if (!user || isGuestUser()) return null;
   try {
     const method = user.id ? 'PUT' : 'POST';
     const url = user.id ? `api.php?route=users/${user.id}` : 'api.php?route=users';
@@ -2700,11 +2754,12 @@ async function syncUserToBackend(user) {
       const saved = await res.json();
       const merged = { ...user, ...saved };
       currentUser = merged;
-      localStorage.setItem('samurai_user', JSON.stringify(merged));
+      persistCurrentUserSession(merged);
+      notifyAdminSync();
       return merged;
     }
   } catch (_) { }
-  return user;
+  return null;
 }
 
 function updateProfileProgressLive() {
@@ -2786,19 +2841,12 @@ async function handleProfilePhotoUpload(event) {
     const dataUrl = await compressImageFile(file, 240);
     const updated = { ...(currentUser || {}), avatar: dataUrl };
     currentUser = updated;
-    if (localStorage.getItem('samurai_user') !== null) {
-      localStorage.setItem('samurai_user', JSON.stringify(updated));
-    } else {
-      sessionStorage.setItem('samurai_user', JSON.stringify(updated));
-    }
+    persistCurrentUserSession(updated);
     updateUserUI(updated);
     renderAvatarSlot('profileAvatarWrap', 'profileModalAvatar', dataUrl);
     updateProfilePhotoControls(dataUrl);
-    await syncUserToBackend(updated);
-    if (typeof BroadcastChannel !== 'undefined') {
-      new BroadcastChannel('hqx_sync').postMessage({ type: 'db_updated', at: Date.now() });
-    }
-    showToast('Profile photo updated!');
+    const synced = await syncUserToBackend(updated);
+    showToast(synced ? 'Profile photo updated!' : 'Photo saved locally (server offline)');
   } catch (_) {
     showToast('Could not process image');
   } finally {
@@ -2809,16 +2857,12 @@ async function handleProfilePhotoUpload(event) {
 async function removeProfilePhoto() {
   const updated = { ...(currentUser || {}), avatar: '' };
   currentUser = updated;
-  if (localStorage.getItem('samurai_user') !== null) {
-    localStorage.setItem('samurai_user', JSON.stringify(updated));
-  } else {
-    sessionStorage.setItem('samurai_user', JSON.stringify(updated));
-  }
+  persistCurrentUserSession(updated);
   updateUserUI(updated);
   renderAvatarSlot('profileAvatarWrap', 'profileModalAvatar', '');
   updateProfilePhotoControls('');
-  await syncUserToBackend(updated);
-  showToast('Profile photo removed');
+  const synced = await syncUserToBackend(updated);
+  showToast(synced ? 'Profile photo removed' : 'Photo removed locally (server offline)');
 }
 
 function openProfileModal(isIncompletePrompt = false) {
@@ -3124,11 +3168,7 @@ function writeNotifPrefsLocal(prefs, syncRemote = false) {
   } catch (_) { }
   if (currentUser && !isGuestUser()) {
     currentUser.notifPrefs = prefs;
-    if (localStorage.getItem('samurai_user') !== null) {
-      localStorage.setItem('samurai_user', JSON.stringify(currentUser));
-    } else if (sessionStorage.getItem('samurai_user') !== null) {
-      sessionStorage.setItem('samurai_user', JSON.stringify(currentUser));
-    }
+    persistCurrentUserSession(currentUser);
     if (syncRemote) {
       syncUserToBackend(currentUser);
     }
@@ -3686,9 +3726,9 @@ async function savePrimaryGoalOnly() {
   if (prevEl) prevEl.textContent = goal;
   if (!currentUser) return;
   currentUser.goal = goal;
-  localStorage.setItem('samurai_user', JSON.stringify(currentUser));
-  await syncUserToBackend(currentUser);
-  showToast(`Primary Goal updated: ${goal}`);
+  persistCurrentUserSession(currentUser);
+  const synced = await syncUserToBackend(currentUser);
+  showToast(synced ? `Primary Goal updated: ${goal}` : `Goal updated locally (${goal})`);
 }
 
 function closeProfileModal() {
@@ -3711,12 +3751,12 @@ async function saveUserProfile(event) {
   };
 
   currentUser = updated;
-  localStorage.setItem('samurai_user', JSON.stringify(updated));
+  persistCurrentUserSession(updated);
   updateUserUI(updated);
-  await syncUserToBackend(updated);
+  const synced = await syncUserToBackend(updated);
   closeProfileModal();
   const { percent } = getProfileCompletion(updated);
-  showToast(`Profile saved (${percent}% complete)`);
+  showToast(synced ? `Profile saved (${percent}% complete)` : `Profile saved locally (${percent}% complete)`);
 }
 
 let activeSocialProvider = 'Google';
@@ -3745,10 +3785,10 @@ async function handleSocialLogin(provider) {
     } catch (_) { }
     const matched = users.filter(u => u.provider === activeSocialProvider && u.email);
     savedWrap.innerHTML = matched.map(u => `
-      <button type="button" class="social-saved-account" onclick="authenticateSocialAccount('${activeSocialProvider}', '${String(u.email).replace(/'/g, "\\'")}', '${String(u.name || '').replace(/'/g, "\\'")}')">
+      <button type="button" class="social-saved-account" data-provider="${escapeAttr(activeSocialProvider)}" data-email="${escapeAttr(u.email)}" data-name="${escapeAttr(u.name || '')}" onclick="authenticateSocialAccount(this.dataset.provider, this.dataset.email, this.dataset.name)">
         <div>
-          <strong>${u.name || u.email}</strong>
-          <span>${u.email}</span>
+          <strong>${escapeHtml(u.name || u.email)}</strong>
+          <span>${escapeHtml(u.email)}</span>
         </div>
         <span style="color:#fde047;">Continue ›</span>
       </button>
@@ -3833,20 +3873,8 @@ async function confirmDeleteAccount() {
       }
     }
     closeDeleteAccountModal();
-    localStorage.removeItem('samurai_user');
-    localStorage.removeItem('samurai_biometric_user');
-    sessionStorage.removeItem('samurai_user');
-    localStorage.removeItem('hqx_active_tab');
-    sessionStorage.removeItem('hqx_active_tab');
-    sessionStorage.removeItem('hqx_active_overlay');
-    const userInput = document.getElementById('loginUsername');
-    const passInput = document.getElementById('loginPassword');
-    if (userInput) userInput.value = '';
-    if (passInput) passInput.value = '';
-    currentUser = null;
-    if (window.location.hash) {
-      try { history.replaceState(null, '', `${window.location.pathname}${window.location.search}`); } catch (_) {}
-    }
+    notifyAdminSync();
+    clearCurrentSessionState();
     if (typeof window.hqxTriggerHaptic === 'function') window.hqxTriggerHaptic('warning');
     const loginScreen = document.getElementById('loginScreen');
     if (loginScreen) loginScreen.classList.remove('hidden');
@@ -3858,6 +3886,38 @@ async function confirmDeleteAccount() {
       btn.disabled = false;
       btn.textContent = 'Delete Permanently';
     }
+  }
+}
+
+function clearCurrentSessionState() {
+  closeDeleteAccountModal();
+  closeAiCoach();
+  closeSocialAuthModal();
+  closeProfileModal();
+  closeNotificationCenter();
+  closeGuestGateModal();
+  closeWorkoutPlayer();
+  closeWorkoutDetail();
+  closeExerciseDetail();
+  closeRecipeDetail();
+  closePostDetail();
+
+  safeStorageRemove(localStorage, 'samurai_user');
+  safeStorageRemove(localStorage, 'samurai_biometric_user');
+  safeStorageRemove(sessionStorage, 'samurai_user');
+  safeStorageRemove(localStorage, 'hqx_active_tab');
+  safeStorageRemove(sessionStorage, 'hqx_active_tab');
+  safeStorageRemove(localStorage, 'hqx_active_overlay');
+  safeStorageRemove(sessionStorage, 'hqx_active_overlay');
+
+  const userInput = document.getElementById('loginUsername');
+  const passInput = document.getElementById('loginPassword');
+  if (userInput) userInput.value = '';
+  if (passInput) passInput.value = '';
+  currentUser = null;
+
+  if (window.location.hash) {
+    try { history.replaceState(null, '', `${window.location.pathname}${window.location.search}`); } catch (_) {}
   }
 }
 
@@ -3878,7 +3938,7 @@ function handleNativeBackButton() {
     closeProfileModal();
     return true;
   }
-  if (document.getElementById('notifCenterModal')?.classList.contains('open')) {
+  if (document.getElementById('notifCenterModal')?.classList.contains('active')) {
     closeNotificationCenter();
     return true;
   }
@@ -3890,19 +3950,19 @@ function handleNativeBackButton() {
     closeWorkoutPlayer();
     return true;
   }
-  if (document.getElementById('workoutDetailModal')?.classList.contains('open')) {
+  if (document.getElementById('workoutDetailOverlay')?.classList.contains('active')) {
     closeWorkoutDetail();
     return true;
   }
-  if (document.getElementById('exerciseDetailModal')?.classList.contains('open')) {
+  if (document.getElementById('exerciseDetailModal')?.classList.contains('active')) {
     closeExerciseDetail();
     return true;
   }
-  if (document.getElementById('recipeDetailModal')?.classList.contains('open')) {
+  if (document.getElementById('recipeDetailModal')?.classList.contains('active')) {
     closeRecipeDetail();
     return true;
   }
-  if (document.getElementById('postDetailModal')?.classList.contains('open')) {
+  if (document.getElementById('postDetailModal')?.classList.contains('active')) {
     closePostDetail();
     return true;
   }
@@ -3916,13 +3976,11 @@ function handleNativeBackButton() {
 
 function handleLogout() {
   playBeep(440, 0.15);
-  localStorage.removeItem('samurai_user');
-  sessionStorage.removeItem('samurai_user');
-  currentUser = null;
-  const userInput = document.getElementById('loginUsername');
-  const passInput = document.getElementById('loginPassword');
-  if (userInput) userInput.value = '';
-  if (passInput) passInput.value = '';
+  const savedBiometric = safeStorageGet(localStorage, 'samurai_biometric_user');
+  clearCurrentSessionState();
+  if (savedBiometric) {
+    safeStorageSet(localStorage, 'samurai_biometric_user', savedBiometric);
+  }
 
   const loginScreen = document.getElementById('loginScreen');
   if (loginScreen) {
@@ -4454,9 +4512,7 @@ function finishSplashEarly() {
 }
 
 function replaySplashAndLogin() {
-  localStorage.removeItem('samurai_user');
-  sessionStorage.removeItem('samurai_user');
-  currentUser = null;
+  clearCurrentSessionState();
   runSplashScreen(true);
 }
 
@@ -4479,6 +4535,25 @@ async function syncFromBackend() {
     const liveData = await res.json();
     detectAdminContentAdditions(liveData);
     Object.assign(APP_DATA, liveData);
+
+    if (currentUser && !isGuestUser() && Array.isArray(liveData.users)) {
+      const curEmail = String(currentUser.email || '').trim().toLowerCase();
+      const matchedUser = liveData.users.find(u =>
+        (currentUser.id && Number(u.id) === Number(currentUser.id)) ||
+        (curEmail && String(u.email || '').trim().toLowerCase() === curEmail)
+      );
+      if (matchedUser) {
+        currentUser = { ...currentUser, ...matchedUser };
+        persistCurrentUserSession(currentUser);
+        updateUserUI(currentUser);
+      } else if (currentUser.id) {
+        clearCurrentSessionState();
+        const loginScreen = document.getElementById('loginScreen');
+        if (loginScreen) loginScreen.classList.remove('hidden');
+        showToast('⚠️ Account was removed by administrator');
+      }
+    }
+
     renderAllAppViews();
     if (typeof renderNotificationBadge === 'function') {
       renderNotificationBadge();
@@ -4486,15 +4561,56 @@ async function syncFromBackend() {
   } catch (_) { }
 }
 
+const WORKOUT_GOAL_CHIP_LABELS = {
+  'Build Muscle': 'Muscle',
+  'Lose Weight': 'Cardio',
+  'Samurai Mind & Body': 'Mind',
+  'Stay Fit & Agile': 'Agility'
+};
+
 function syncDynamicTaxonomyUI() {
+  const wfContainer = document.getElementById('workoutFilterChips');
+  if (wfContainer && Array.isArray(APP_DATA.goals) && APP_DATA.goals.length > 0) {
+    const validGoalSet = new Set(APP_DATA.goals.map(g => String(g.title || '')));
+    if (lastWorkoutGoal !== 'all' && !validGoalSet.has(lastWorkoutGoal)) {
+      lastWorkoutGoal = 'all';
+    }
+    const activeGoal = lastWorkoutGoal;
+    const chips = [
+      `<button class="chip ${activeGoal === 'all' ? 'active' : ''}" data-goal="all">All</button>`,
+      ...APP_DATA.goals.map(g => {
+        const title = String(g.title || '');
+        const label = WORKOUT_GOAL_CHIP_LABELS[title] || title;
+        const isActive = activeGoal === title;
+        return `<button class="chip ${isActive ? 'active' : ''}" data-goal="${escapeAttr(title)}">${escapeHtml(label)}</button>`;
+      })
+    ];
+    wfContainer.innerHTML = chips.join('');
+    enableGrabScroll(wfContainer);
+    wfContainer.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', function () {
+        if (wfContainer.dataset.dragged) return;
+        wfContainer.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        try { this.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) { }
+        renderWorkoutsScreen(this.getAttribute('data-goal'));
+      });
+    });
+  }
+
   const bpContainer = document.getElementById('exerciseFilterChips');
   if (bpContainer && Array.isArray(APP_DATA.bodyparts) && APP_DATA.bodyparts.length > 0) {
-    const activeBp = bpContainer.querySelector('.chip.active')?.getAttribute('data-bodypart') || 'all';
+    const validBpSet = new Set(APP_DATA.bodyparts.map(b => String(b.title || '').toLowerCase()));
+    if (lastExerciseBodypart !== 'all' && !validBpSet.has(String(lastExerciseBodypart).toLowerCase())) {
+      lastExerciseBodypart = 'all';
+    }
+    const activeBp = lastExerciseBodypart;
     const chips = [
       `<button class="chip ${activeBp === 'all' ? 'active' : ''}" data-bodypart="all">All</button>`,
       ...APP_DATA.bodyparts.map(b => {
-        const isActive = activeBp === b.title;
-        return `<button class="chip ${isActive ? 'active' : ''}" data-bodypart="${b.title}">${b.title}</button>`;
+        const title = String(b.title || '');
+        const isActive = String(activeBp).toLowerCase() === title.toLowerCase();
+        return `<button class="chip ${isActive ? 'active' : ''}" data-bodypart="${escapeAttr(title)}">${escapeHtml(title)}</button>`;
       })
     ];
     bpContainer.innerHTML = chips.join('');
@@ -4511,11 +4627,22 @@ function syncDynamicTaxonomyUI() {
     });
   }
 
+  const goalOptionsHtml = Array.isArray(APP_DATA.goals) && APP_DATA.goals.length > 0
+    ? APP_DATA.goals.map(g => `<option value="${escapeAttr(g.title)}">${escapeHtml(g.title)}</option>`).join('')
+    : '';
+
   const profGoal = document.getElementById('profGoal');
-  if (profGoal && Array.isArray(APP_DATA.goals) && APP_DATA.goals.length > 0) {
+  if (profGoal && goalOptionsHtml) {
     const prev = profGoal.value;
-    profGoal.innerHTML = APP_DATA.goals.map(g => `<option value="${g.title}">${g.title}</option>`).join('');
+    profGoal.innerHTML = goalOptionsHtml;
     if (prev && APP_DATA.goals.some(g => g.title === prev)) profGoal.value = prev;
+  }
+
+  const signupGoal = document.getElementById('signupGoal');
+  if (signupGoal && goalOptionsHtml) {
+    const prevSignup = signupGoal.value;
+    signupGoal.innerHTML = goalOptionsHtml;
+    if (prevSignup && APP_DATA.goals.some(g => g.title === prevSignup)) signupGoal.value = prevSignup;
   }
 }
 

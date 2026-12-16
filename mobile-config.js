@@ -163,7 +163,7 @@
 
   global.HQX_MOBILE_CONFIG = Object.assign(
     {
-      appId: 'com.happinesssamurai.happyu',
+      appId: 'com.happy.u',
       appName: 'Happiness Samurai',
       liveServerBaseUrl: DEFAULT_LIVE_BASE_URL,
       streamVideosFromLiveServerInNative: true,

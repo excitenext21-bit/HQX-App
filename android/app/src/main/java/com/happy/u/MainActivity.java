@@ -1,4 +1,4 @@
-package com.happinesssamurai.happyu;
+package com.happy.u;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

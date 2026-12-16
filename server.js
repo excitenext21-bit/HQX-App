@@ -682,7 +682,7 @@ async function handleApi(req, res, pathname) {
         if (q.includes('morning') || q.includes('zen') || q.includes('mind') || q.includes('stretch') || q.includes('mobility') || q.includes('stress')) {
           return workouts.find(w => String(w.goal).toLowerCase().includes('mind')) || workouts[0];
         }
-        return workouts.find(w => String(w.goal).toLowerCase() === userGoal.toLowerCase()) || workouts[0] || null;
+        return (userGoal && workouts.find(w => String(w.goal).toLowerCase() === userGoal.toLowerCase())) || workouts[0] || null;
       };
 
       if (apiKey) {
@@ -809,10 +809,15 @@ async function handleApi(req, res, pathname) {
       const body = await readRequestBody(req);
       const nextId = list.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
       const newItem = { ...body, id: nextId };
+      if (collection === 'users') {
+        delete newItem.passwordHash;
+        delete newItem.passwordSalt;
+        delete newItem.phpPasswordHash;
+      }
       list.push(newItem);
       db[collection] = list;
       writeDb(db);
-      return sendJson(res, 201, newItem);
+      return sendJson(res, 201, collection === 'users' ? sanitizeUser(newItem) : newItem);
     } catch (err) {
       return sendJson(res, 400, { error: err.message });
     }
@@ -823,10 +828,16 @@ async function handleApi(req, res, pathname) {
       const body = await readRequestBody(req);
       const idx = list.findIndex(item => item.id === itemId);
       if (idx === -1) return sendJson(res, 404, { error: 'Not found' });
-      list[idx] = { ...list[idx], ...body, id: itemId };
+      const safePatch = { ...body };
+      if (collection === 'users') {
+        delete safePatch.passwordHash;
+        delete safePatch.passwordSalt;
+        delete safePatch.phpPasswordHash;
+      }
+      list[idx] = { ...list[idx], ...safePatch, id: itemId };
       db[collection] = list;
       writeDb(db);
-      return sendJson(res, 200, list[idx]);
+      return sendJson(res, 200, collection === 'users' ? sanitizeUser(list[idx]) : list[idx]);
     } catch (err) {
       return sendJson(res, 400, { error: err.message });
     }
@@ -838,7 +849,7 @@ async function handleApi(req, res, pathname) {
     const [removed] = list.splice(idx, 1);
     db[collection] = list;
     writeDb(db);
-    return sendJson(res, 200, { ok: true, removed });
+    return sendJson(res, 200, { ok: true, removed: collection === 'users' ? sanitizeUser(removed) : removed });
   }
 
   return sendJson(res, 405, { error: 'Method not allowed' });

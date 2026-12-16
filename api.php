@@ -569,6 +569,7 @@ if ($route === 'ai/chat' && $method === 'POST') {
     $findWorkout = function($text) use ($workouts, $userGoal) {
         $q = strtolower($text);
         $matchGoal = function($needle) use ($workouts) {
+            if ($needle === '') return null;
             foreach ($workouts as $w) {
                 if (strpos(strtolower($w['goal'] ?? ''), $needle) !== false) return $w;
             }
@@ -704,6 +705,9 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $body = readJsonBody();
+    if ($collection === 'users') {
+        unset($body['passwordHash'], $body['passwordSalt'], $body['phpPasswordHash']);
+    }
     $maxId = 0;
     foreach ($list as $item) $maxId = max($maxId, (int)($item['id'] ?? 0));
     $body['id'] = $maxId + 1;
@@ -715,6 +719,9 @@ if ($method === 'POST') {
 
 if ($method === 'PUT' && $itemId !== null) {
     $body = readJsonBody();
+    if ($collection === 'users') {
+        unset($body['passwordHash'], $body['passwordSalt'], $body['phpPasswordHash']);
+    }
     foreach ($list as $idx => $item) {
         if ((int)($item['id'] ?? 0) === $itemId) {
             $merged = array_merge($item, $body);
@@ -735,7 +742,7 @@ if ($method === 'DELETE' && $itemId !== null) {
             array_splice($list, $idx, 1);
             $db[$collection] = $list;
             writeDb($db);
-            sendJson(200, ['ok' => true, 'removed' => $removed]);
+            sendJson(200, ['ok' => true, 'removed' => $collection === 'users' ? sanitizeUser($removed) : $removed]);
         }
     }
     sendJson(404, ['error' => 'Not found']);
